@@ -11,3 +11,6 @@ src/generated/
 .DS_Store
 *.tsbuildinfo
 docs/ACCOUNTS-AND-SERVICES.md
+
+# Private handoff files can contain account passwords.
+output/private/
