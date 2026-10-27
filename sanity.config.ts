@@ -16,9 +16,9 @@ export default defineConfig({
     structure: builder => builder.list().title('Neurozone').items(
       pages.map(page => builder.listItem().id(page.id).title(page.label).child(
         builder.document().schemaType(`${page.id}Page`).documentId(page.id).title(page.label).views([
-          builder.view.form().title('Uredi sadržaj'),
-          builder.view.component(PreviewPane).title('Pretpregled'),
-        ]),
+          builder.view.form().id('form').title('Uredi sadržaj'),
+          builder.view.component(PreviewPane).id('pretpregled').title('Pretpregled'),
+        ]).defaultPanes(['form', 'pretpregled']),
       )),
     ),
   })],

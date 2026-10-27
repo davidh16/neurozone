@@ -8,7 +8,9 @@ import { normalizePage, pages, type SiteContent } from '../src/content'
 export const PreviewPane: UserViewComponent = ({ document }) => {
   const client = useClient({ apiVersion: '2026-01-01' })
   const iframe = useRef<HTMLIFrameElement>(null)
+  const previewArea = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(1280)
+  const [area, setArea] = useState({ width: 1280, height: 720 })
   const [published, setPublished] = useState<SiteContent | null>(null)
   const [error, setError] = useState('')
   const [deployment, setDeployment] = useState('Status javne stranice još nije dostupan.')
@@ -16,6 +18,22 @@ export const PreviewPane: UserViewComponent = ({ document }) => {
   const page = pages.find(item => item.id === pageId)
   const website = process.env.SANITY_STUDIO_PREVIEW_URL || 'http://localhost:5173'
   const origin = new URL(website).origin
+  const scale = Math.min(1, area.width / width)
+  const frameHeight = Math.min(4096, Math.max(550, Math.round(area.height / scale)))
+
+  useEffect(() => {
+    const element = previewArea.current
+    if (!element) return
+    const measure = () => {
+      const availableWidth = element.clientWidth - 24
+      const availableHeight = element.clientHeight - 24
+      if (availableWidth > 0 && availableHeight > 0) setArea({ width: availableWidth, height: availableHeight })
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -55,5 +73,22 @@ export const PreviewPane: UserViewComponent = ({ document }) => {
     return () => { active = false; clearInterval(timer) }
   }, [origin, pageId, document.published])
 
-  return <Stack height="fill"><Card padding={3} borderBottom><Stack gap={3}><Flex gap={2} wrap="wrap"><Button text="Računalo" mode={width === 1280 ? 'default' : 'ghost'} onClick={() => setWidth(1280)} /><Button text="Mobitel" mode={width === 390 ? 'default' : 'ghost'} onClick={() => setWidth(390)} /><Button text="Osvježi" mode="ghost" onClick={send} /><Button as="a" href={`${origin}${page?.path || '/'}`} target="_blank" rel="noreferrer" text="Javna stranica ↗" mode="ghost" /></Flex><Text size={1} muted>{deployment}</Text><Text size={1} muted>Pretpregled nacrta · {width} px · objava vrijedi samo za otvorenu stranicu.</Text>{error && <Text size={1}>{error}</Text>}</Stack></Card><Box flex={1} style={{ overflow: 'auto', background: '#e9eee5', padding: 12 }}>{published && <iframe ref={iframe} title="Pretpregled web-stranice" src={`${origin}/preview/?page=${page?.id || 'home'}`} onLoad={send} sandbox="allow-scripts allow-same-origin" style={{ width, height: 'calc(100vh - 230px)', minHeight: 550, border: '1px solid #d9dfd5', background: 'white', display: 'block', margin: '0 auto' }} />}</Box></Stack>
+  return <Flex direction="column" height="fill" style={{ minHeight: 0, minWidth: 0 }}>
+    <Card padding={3} borderBottom style={{ flexShrink: 0 }}><Stack gap={3}>
+      <Flex gap={2} wrap="wrap">
+        <Button text="Računalo" mode={width === 1280 ? 'default' : 'ghost'} onClick={() => setWidth(1280)} />
+        <Button text="Mobitel" mode={width === 390 ? 'default' : 'ghost'} onClick={() => setWidth(390)} />
+        <Button text="Osvježi" mode="ghost" onClick={send} />
+        <Button as="a" href={`${origin}${page?.path || '/'}`} target="_blank" rel="noreferrer" text="Javna stranica ↗" mode="ghost" />
+      </Flex>
+      <Text size={1} muted>{deployment}</Text>
+      <Text size={1} muted>Pretpregled nacrta · {width} px{scale < 1 ? ` · prikaz ${Math.round(scale * 100)} %` : ''} · objava vrijedi samo za otvorenu stranicu.</Text>
+      {error && <Text size={1}>{error}</Text>}
+    </Stack></Card>
+    <Box ref={previewArea} flex={1} style={{ minHeight: 0, minWidth: 0, overflow: 'auto', background: '#e9eee5', padding: 12 }}>
+      {published && <div style={{ position: 'relative', width: width * scale, height: frameHeight * scale, margin: '0 auto' }}>
+        <iframe ref={iframe} title="Pretpregled web-stranice" src={`${origin}/preview/?page=${page?.id || 'home'}`} onLoad={send} sandbox="allow-scripts allow-same-origin" style={{ position: 'absolute', top: 0, left: 0, width, height: frameHeight, transform: `scale(${scale})`, transformOrigin: 'top left', boxSizing: 'border-box', border: '1px solid #d9dfd5', background: 'white', display: 'block' }} />
+      </div>}
+    </Box>
+  </Flex>
 }
