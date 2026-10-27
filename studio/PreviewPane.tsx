@@ -4,6 +4,7 @@ import { useClient } from 'sanity'
 import type { UserViewComponent } from 'sanity/structure'
 import { demoContent } from '../src/demo-content'
 import { normalizePage, pages, type SiteContent } from '../src/content'
+import { previewSizing } from './previewSizing'
 
 export const PreviewPane: UserViewComponent = ({ document }) => {
   const client = useClient({ apiVersion: '2026-01-01' })
@@ -18,8 +19,7 @@ export const PreviewPane: UserViewComponent = ({ document }) => {
   const page = pages.find(item => item.id === pageId)
   const website = process.env.SANITY_STUDIO_PREVIEW_URL || 'http://localhost:5173'
   const origin = new URL(website).origin
-  const scale = Math.min(1, area.width / width)
-  const frameHeight = Math.min(4096, Math.max(550, Math.round(area.height / scale)))
+  const { scale, frameHeight } = previewSizing(area, width)
 
   useEffect(() => {
     const element = previewArea.current
@@ -27,7 +27,9 @@ export const PreviewPane: UserViewComponent = ({ document }) => {
     const measure = () => {
       const availableWidth = element.clientWidth - 24
       const availableHeight = element.clientHeight - 24
-      if (availableWidth > 0 && availableHeight > 0) setArea({ width: availableWidth, height: availableHeight })
+      if (availableWidth > 0 && availableHeight > 0) setArea(previous =>
+        previous.width === availableWidth && previous.height === availableHeight
+          ? previous : { width: availableWidth, height: availableHeight })
     }
     measure()
     const observer = new ResizeObserver(measure)
@@ -85,8 +87,8 @@ export const PreviewPane: UserViewComponent = ({ document }) => {
       <Text size={1} muted>Pretpregled nacrta · {width} px{scale < 1 ? ` · prikaz ${Math.round(scale * 100)} %` : ''} · objava vrijedi samo za otvorenu stranicu.</Text>
       {error && <Text size={1}>{error}</Text>}
     </Stack></Card>
-    <Box ref={previewArea} flex={1} style={{ minHeight: 0, minWidth: 0, overflow: 'auto', background: '#e9eee5', padding: 12 }}>
-      {published && <div style={{ position: 'relative', width: width * scale, height: frameHeight * scale, margin: '0 auto' }}>
+    <Box ref={previewArea} flex={1} style={{ minHeight: 0, minWidth: 0, overflow: 'hidden', background: '#e9eee5', padding: 12 }}>
+      {published && <div style={{ position: 'relative', width: width * scale, height: frameHeight * scale, margin: '0 auto', overflow: 'hidden' }}>
         <iframe ref={iframe} title="Pretpregled web-stranice" src={`${origin}/preview/?page=${page?.id || 'home'}`} onLoad={send} sandbox="allow-scripts allow-same-origin" style={{ position: 'absolute', top: 0, left: 0, width, height: frameHeight, transform: `scale(${scale})`, transformOrigin: 'top left', boxSizing: 'border-box', border: '1px solid #d9dfd5', background: 'white', display: 'block' }} />
       </div>}
     </Box>
