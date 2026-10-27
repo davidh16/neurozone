@@ -1,5 +1,7 @@
 # Restart checkpoint — 2026-10-19
 
+Current status is recorded in [REMAINING-WORK.md](REMAINING-WORK.md) and [SESSION-2026-10-27.md](SESSION-2026-10-27.md). The website and real Sanity editor are deployed, automatic Pages publishing works, and the duplicate standalone Worker has been removed. The checkpoint sections below are historical.
+
 ## Current handoff
 
 The user accepted the local implementation for now and requested documentation of outstanding work. Work is stopped at this point. Use [REMAINING-WORK.md](REMAINING-WORK.md) as the current actionable checklist; the sections below are historical implementation notes. No live-service setup is authorized by this documentation-only handoff.

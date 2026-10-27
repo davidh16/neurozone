@@ -1,6 +1,6 @@
 # Neurozone
 
-Croatian physiotherapy website with four statically rendered pages and a separate Sanity Studio. Local implementation is accepted as a stopping point; it is not deployed or connected to live services. See [remaining work](docs/REMAINING-WORK.md) before resuming.
+Croatian physiotherapy website with four statically rendered pages and a separate Sanity Studio. The website is hosted on Cloudflare Pages at https://neurozone.hr, with its editor at https://neurozone.sanity.studio/. Source is in the private `davidh16/neurozone` GitHub repository. Publishing a page in Sanity triggers a Pages rebuild. Content is still marked as placeholder and contact-form delivery is disabled. See [remaining work](docs/REMAINING-WORK.md).
 
 External setup checklist: [deployment and handoff](docs/DEPLOYMENT.md). Owner instructions: [Upute za Zvonimira](docs/UPUTE-ZA-ZVONIMIRA.md).
 
@@ -23,15 +23,17 @@ Colors are centralized in `src/theme.css`. Content defaults are in `src/demo-con
 
 Copy `.env.example` to `.env` and fill in a real Sanity project and dataset. Both `VITE_SANITY_PROJECT_ID` and `SANITY_STUDIO_PROJECT_ID` must identify the same project; the dataset values must also match. Use a public dataset for the free plan. Do not store inquiry messages in Sanity.
 
-`npm run studio` starts the Croatian editing interface after configuration. `npm run cms:seed` uses a write-capable `SANITY_API_TOKEN` to create missing placeholder documents without overwriting existing pages. This writes to the external CMS and has not been run. Remove the seed token when setup is complete; never prefix private credentials with `VITE_` or `SANITY_STUDIO_`.
+`npm run studio` starts the Croatian editing interface after configuration. The real project is `skz755h6`, public dataset `production`; the four page documents have been seeded. After `sanity login`, `npm run cms:seed:login` creates missing documents without overwriting existing pages. Alternatively, `npm run cms:seed` uses a temporary write-capable `SANITY_API_TOKEN`. Never prefix private credentials with `VITE_` or `SANITY_STUDIO_`.
 
 The website build fetches published content only. Page documents contain their own editable content; services are embedded in the Usluge document. Published services also feed the home page's service summaries. Contact details and social links come from Kontakt and are reused across the website. Publishing these source pages intentionally updates their shared displays without publishing other pages' drafts.
 
-Draft preview uses the real website components in an iframe. Only the configured Studio origin may send draft data. Use exactly matching origins: defaults are `http://localhost:3333` for Studio and `http://localhost:5173` for the website. Do not mix `localhost` and `127.0.0.1` in browser URLs. Set hosted origins before deployment. Studio bundling has passed with a dummy project ID; actual authenticated editing, preview and publication still need validation.
+Draft preview uses the real website components in an iframe. Only the configured Studio origin may send draft data. Use exactly matching origins: defaults are `http://localhost:3333` for Studio and `http://localhost:5173` for the website. Do not mix `localhost` and `127.0.0.1` in browser URLs. Authenticated local editing and desktop/mobile previews have been verified. The hosted Studio targets https://neurozone.hr and opens inside Sanity Dashboard. Redeploy it with `npm run studio:deploy`.
 
 ## Hosting and contact form
 
-Cloudflare Pages is the chosen host. The build command is `npm run build`, output is `dist`, and the contact endpoint lives in `functions/api/contact.ts`. A Git repository/remote, Cloudflare project, and a Sanity publication webhook to a Cloudflare deploy hook still need configuring. No deployment has been made.
+Cloudflare Pages is the sole website host. The build command is `npm run build`, output is `dist`, and the contact endpoint lives in `functions/api/contact.ts`. Pushes to `main` and published changes to the four Sanity pages trigger builds. Public build/runtime settings are in `wrangler.toml`; Pages reads this file instead of relying solely on dashboard variables. `www.neurozone.hr` redirects to the canonical apex domain through `functions/_middleware.ts`.
+
+The Sanity webhook excludes drafts and release versions. Reconfigure it only when necessary with `npm run cms:publication -- --hook-file /path/to/private-hook-url.txt`; never commit the hook URL. A live publication test verified the new homepage revision reached the website while unrelated published pages and drafts remained unchanged.
 
 The contact handler is implemented for Resend and Cloudflare Turnstile. No accounts, keys, or email sending have been connected. Configure these as Cloudflare runtime secrets/settings before activation:
 
@@ -42,6 +44,6 @@ The contact handler is implemented for Resend and Cloudflare Turnstile. No accou
 - `SITE_ORIGIN`: exact production origin, e.g. `https://neurozone.hr`.
 - `CONTACT_ENABLED=true`: explicit server-side activation after privacy copy and delivery testing.
 
-The public build needs `VITE_TURNSTILE_SITE_KEY`. Keep the form disabled until the real privacy notice, account setup, and delivery checks are complete. The contact document's placeholder flag also disables the form. Resend is a proposed sending service; Infomaniak kSuite Pro Free is the selected first-choice business mailbox, subject to eligibility checks.
+The public build needs `VITE_TURNSTILE_SITE_KEY`. Keep the form disabled until the real privacy notice, sender setup, and delivery checks are complete. The contact document's placeholder flag also disables the form. Resend remains unconfigured; the business mailbox `info@neurozone.hr` already sends and receives through Infomaniak.
 
 Before launch, replace placeholders, review photography, complete contact/privacy details, and set `ALLOW_PLACEHOLDER_CONTENT=false`. Placeholder builds emit no-index directives. Production launch and account setup remain unfinished.

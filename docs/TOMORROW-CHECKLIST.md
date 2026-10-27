@@ -2,6 +2,8 @@
 
 Prepared: 26 October 2026. Planned continuation: 27 October 2026.
 
+27 October update: real Sanity CMS, hosted editor, private GitHub repository and automatic Cloudflare Pages publication are connected. The domain and www redirect are active. User chose Pages as the sole website host and the duplicate Worker was deleted. See [SESSION-2026-10-27.md](SESSION-2026-10-27.md) for current evidence; final content and contact delivery remain pending. Zvone handoff items were excluded from this continuation.
+
 Account details and service links: [ACCOUNTS-AND-SERVICES.md](ACCOUNTS-AND-SERVICES.md).
 Technical setup guide: [DEPLOYMENT.md](DEPLOYMENT.md).
 

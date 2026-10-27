@@ -1,14 +1,14 @@
 # Remaining work
 
-Status: local implementation accepted as a stopping point by the user. Do not resume implementation, create accounts, purchase services or deploy until requested.
+Status as of 27 October 2026: the user authorized service setup. Sanity and the sole Cloudflare Pages website are deployed, with GitHub and CMS publication connected. Final content and contact delivery remain unfinished. No paid purchase is authorized.
 
-## Latest handoff
+## Current position
 
-The user intends to show Zvone a design-only demo using Cloudflare Pages Direct Upload. `npm run build` was run successfully after that request; upload only `/Users/davidhorvat/Projects/Neurozone/dist`. The assistant has not uploaded or deployed it, and deployment by the user has not been confirmed.
+Website: https://neurozone.hr. Editor: https://neurozone.sanity.studio/. Private source: https://github.com/davidh16/neurozone (`main`). User explicitly chose to retain Pages and remove the duplicate standalone Worker. Preserve this single-host setup.
 
-The user understands that this static upload does not include an operational CMS or contact-form delivery and explicitly deferred CMS setup until later. Sanity editor code exists, but no real project/account is connected. Do not mistake the dummy-project Studio build for a working integration.
+Sanity project `skz755h6` and public dataset `production` are connected. Publishing a page triggers a Pages build. A real homepage revision reached the deployed site without publishing unrelated drafts. The working Infomaniak mailbox does not activate contact-form delivery.
 
-Suggested next-session prompt: “Read docs/REMAINING-WORK.md and docs/IMPLEMENTATION-CHECKPOINT.md, then continue Neurozone from the handoff. The design-only demo is ready; live CMS and deployment automation are still pending.”
+Current technical evidence and remaining validation: [SESSION-2026-10-27.md](SESSION-2026-10-27.md).
 
 ## Completed locally
 
@@ -17,32 +17,33 @@ Suggested next-session prompt: “Read docs/REMAINING-WORK.md and docs/IMPLEMENT
 - Static rendering, metadata, placeholder no-index handling and launch guards.
 - Contact endpoint with validation, Turnstile and Resend integration code; delivery is not enabled.
 - Representative Brave desktop/mobile checks, long/short content checks and draft-navigation checks.
-- Ten unit tests and three build regression checks pass. TypeScript, website build and Studio build pass. Studio was built with a dummy project ID, not a connected account.
+- Twelve unit tests and three build regression checks pass. TypeScript, the real CMS-backed website build and configured Studio build pass.
 
 ## 1. Connect the real CMS
 
-- [ ] Create/select Zvonimir's Sanity project; he is the administrator.
-- [ ] Configure matching website/Studio project IDs and dataset names.
-- [ ] Choose the hosted Studio URL, configure trusted origins and Sanity CORS.
-- [ ] Seed the four page documents with authorization; revoke the temporary seed token afterward.
+- [x] Select the real Sanity project, using the Neurozone admin Google account.
+- [x] Configure matching website/Studio project IDs and dataset names.
+- [x] Choose the hosted Studio URL, configure trusted origins and Sanity CORS.
+- [x] Seed the four page documents through the authorized CLI session; no separate seed token was required.
 - [ ] Verify real login, Croatian interface, photo uploads, clearing fields and service add/delete/reorder.
 - [ ] Verify authenticated previews, including image updates, links and anchor scrolling.
-- [ ] Confirm publishing one page leaves other drafts unpublished.
-- [ ] Deploy the real Studio, replacing the dummy-project validation build.
+- [x] Confirm a real published-page revision leaves unrelated published pages and drafts unchanged.
+- [x] Deploy the real Studio, replacing the dummy-project validation build.
 
 ## 2. Connect hosting and publication
 
-- [ ] Initialize the Git repository and authorized remote; no repository or commits exist yet.
-- [ ] Connect Cloudflare Pages and configure build variables.
-- [ ] Set up the Sanity published-content webhook and Cloudflare deploy hook.
-- [ ] Verify published revisions reach the website and the Studio deployment status updates.
+- [x] Initialize Git and push to the authorized private `davidh16/neurozone` repository.
+- [x] Connect Cloudflare Pages and configure build variables.
+- [x] Set up the Sanity published-content webhook and Cloudflare deploy hook.
+- [x] Verify a CMS publication reaches the deployed website's revision status.
+- [ ] Finish hosted Studio interaction checks, including its deployment-status display.
 - [ ] Test failed-build behavior and rollback.
-- [ ] Connect `neurozone.hr`, HTTPS and canonical-host redirects, preserving existing email DNS.
+- [x] Connect `neurozone.hr`, HTTPS and the www redirect, preserving existing email DNS.
 
 ## 3. Set up business email and contact delivery
 
-- [ ] Verify current eligibility/terms for the selected Infomaniak free mailbox option; ask before any paid alternative.
-- [ ] Set up `info@neurozone.hr` and verify incoming/outgoing mail.
+- [x] Set up the selected Infomaniak mailbox; no paid alternative was purchased.
+- [x] Verify incoming/outgoing mail for `info@neurozone.hr`.
 - [ ] Configure Gmail mobile access and provider webmail for desktop.
 - [ ] Connect Resend, preferably using a separate sending subdomain; preserve business mailbox records.
 - [ ] Configure Turnstile and Cloudflare server-side secrets.
@@ -63,17 +64,18 @@ Zvonimir supplies the content; do not invent treatment claims or credentials.
 
 ## 5. Finish production validation and handoff
 
-- [ ] Recheck dependency advisories. Last audit: **17 warnings (8 moderate, 9 high)** through Sanity tooling. Compatible fixes did not resolve them; do not blindly force the suggested major-version downgrade.
+- [ ] Review dependency advisories before launch. The 27 October Cloudflare install reported **13 warnings (10 moderate, 3 high)**; earlier local notes reported 17. Do not blindly apply force downgrades.
 - [ ] Run `npm run check`, `npm test`, `npm run test:build` and the configured `npm run studio:build`.
 - [ ] Test real devices/browsers, keyboard and enlarged-text use, plus long/short content across all layouts. Prior browser checks were representative, not exhaustive.
 - [ ] Verify production routes, 404, metadata, sitemap, robots, security headers and preview access/origin behavior.
-- [ ] Verify production CMS → build → website publication and end-to-end contact delivery.
+- [x] Verify production CMS → build → website publication.
+- [ ] Verify end-to-end contact delivery after configuring the sender and spam protection.
 - [ ] Confirm account ownership, MFA, domain renewal, backups/export and developer support arrangements.
 - [ ] Walk Zvonimir through editing, previewing, publishing and checking his inbox.
 
 ## Resume here
 
-Start with the real Sanity connection, not another requirements interview. Public website and CMS remain **Croatian-only**; the earlier bilingual plans were explicitly dropped.
+Continue with final content, remaining hosted editor interaction checks and contact delivery. Keep the existing Pages project and domain connection; the user explicitly rejected duplicate hosting. Public website and CMS remain **Croatian-only**.
 
 Detailed setup: [DEPLOYMENT.md](DEPLOYMENT.md). Owner guide: [UPUTE-ZA-ZVONIMIRA.md](UPUTE-ZA-ZVONIMIRA.md). Technical history: [IMPLEMENTATION-CHECKPOINT.md](IMPLEMENTATION-CHECKPOINT.md).
 

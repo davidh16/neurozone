@@ -1,6 +1,6 @@
 # Deployment and owner handoff
 
-This is a setup checklist. Current status is recorded in [ACCOUNTS-AND-SERVICES.md](ACCOUNTS-AND-SERVICES.md) and [SESSION-2026-10-27.md](SESSION-2026-10-27.md): the mailbox works and the real Sanity project is connected locally; automated website publication and form delivery remain pending. Do not expose API tokens in chat, source control or public build variables.
+Current status is recorded in [ACCOUNTS-AND-SERVICES.md](ACCOUNTS-AND-SERVICES.md) and [SESSION-2026-10-27.md](SESSION-2026-10-27.md). The mailbox, real hosted Sanity Studio, Cloudflare Pages website and automatic publication are connected. Contact-form delivery and final content remain pending. The retained website host is Pages; do not create another Worker or migrate hosting without a user request. Do not expose API tokens in chat, source control or public build variables.
 
 ## 1. Ownership and CMS
 
@@ -14,13 +14,14 @@ This is a setup checklist. Current status is recorded in [ACCOUNTS-AND-SERVICES.
 
 ## 2. Public website on Cloudflare Pages
 
-- Create a Git repository and connect its intended production branch to Pages once the owner authorizes the repository/remote. No repository has been created automatically.
+- Private repository: https://github.com/davidh16/neurozone. Cloudflare Pages project: `neurozone`, production branch `main`. The Pages origin is https://neurozone.pages.dev; the canonical website is https://neurozone.hr.
 - Build command: `npm run build`. Output: `dist`. Runtime: Node 22.12 or newer, matching package engines. The root `functions` directory supplies `/api/contact`; static `vite preview` alone does not run this endpoint.
-- Configure public build variables from `.env.example`, using actual project, dataset and Studio origin. Do not include the CMS seed token.
+- Public production build/runtime variables are in `wrangler.toml`, which Pages reads as its configuration source. `.env` is for local development and remains ignored by Git. Never include the CMS seed token in hosted build variables.
 - Begin with placeholders allowed and the contact server disabled. Preview content remains no-index, but **no-index is not access control**: use hosting access controls if a review deployment must remain private.
 - Configure a Cloudflare deploy hook. Treat its URL as a secret. Configure a Sanity webhook for published changes to document IDs `home`, `about`, `services`, and `contact`, excluding IDs under `drafts.`. Do not rebuild on every draft keystroke.
 - Test: modify one page, preview it, publish it, observe a successful Pages build, and confirm that `/build-status.json` contains the new published revision. Other pages' drafts must remain unpublished.
 - Shared published content intentionally affects other pages: services feed homepage cards; the About photo feeds the homepage; contact/footer/social data are reused. This does not publish unrelated drafts.
+- The current webhook is connected and a live publication test passed. If its target ever changes, use `npm run cms:publication -- --hook-file /path/to/private-hook-url.txt` after CLI login. The URL is a secret and is not stored in the repository.
 - A failed build must leave the previous successful deployment available. Inspect build logs and retry after fixing the cause. Keep the previous successful deployment available for rollback.
 - Before public launch, replace demo content and photos as needed, clear each page's placeholder flag, and set `ALLOW_PLACEHOLDER_CONTENT=false`. This makes the build reject obvious placeholder content or an absent CMS project.
 - Add `neurozone.hr` through the host's domain setup. Choose the canonical hostname and redirect its alternate (`www` or apex) to it. Match `SITE_URL` and runtime `SITE_ORIGIN` to the canonical origin.
@@ -48,7 +49,7 @@ This is a setup checklist. Current status is recorded in [ACCOUNTS-AND-SERVICES.
 - `npm run check`, `npm test`, `npm run test:build`, and configured `npm run studio:build`.
 - For local layout/draft checks: run the public build on `localhost:4173`, run Vite on `localhost:3333`, and open `/tests/preview.html` on port 3333. The fixture is excluded from the production build. Stop the fixture server before starting the real Studio on the same port.
 - Test actual phones as well as desktop browser emulation; check keyboard navigation, long titles, empty optional fields, slow/loading states and large text.
-- Dependency audit currently reports 17 Sanity-toolchain warnings. Compatible `npm audit fix` did not resolve them; do not blindly force the suggested major-version downgrade. Track upstream fixes and review before production.
+- The 27 October hosted install reported 13 advisories (10 moderate, 3 high); older local notes reported 17. Review current dependency advisories before launch and do not blindly force major-version downgrades.
 - Keep secrets out of the repository, enable account MFA, retain domain-renewal ownership details and review provider limits before launch.
 
 ## Owner's routine

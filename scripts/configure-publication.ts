@@ -15,7 +15,7 @@ const name = 'Neurozone published pages → Cloudflare'
 const hooks = await client.request<{ id: string; name: string; dataset: string }[]>({ url: endpoint })
 const existing = hooks.find(hook => hook.name === name && hook.dataset === dataset)
 const body = {
-  type: 'document', name, dataset, url, apiVersion: 'v2025-02-19', httpMethod: 'POST',
+  name, dataset, url, apiVersion: 'v2025-02-19', httpMethod: 'POST',
   includeDrafts: false, includeAllVersions: false, isDisabledByUser: false,
   rule: {
     on: ['create', 'update', 'delete'],
@@ -23,5 +23,5 @@ const body = {
     projection: '{"page": _id, "revision": _rev}',
   },
 }
-await client.request({ url: existing ? `${endpoint}/${existing.id}` : endpoint, method: existing ? 'PATCH' : 'POST', body })
+await client.request({ url: existing ? `${endpoint}/${existing.id}` : endpoint, method: existing ? 'PATCH' : 'POST', body: existing ? body : { type: 'document', ...body } })
 console.log('Publication webhook configured for the four published pages. Draft and release changes are excluded.')
