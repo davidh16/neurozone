@@ -15,7 +15,8 @@
     "studio:build": "sanity build studio-dist",
     "studio:deploy": "SANITY_STUDIO_PREVIEW_URL=https://neurozone.hr sanity deploy studio-dist --url neurozone",
     "cms:seed": "node --import tsx scripts/seed.ts",
-    "cms:seed:login": "sanity exec scripts/seed.ts --with-user-token -- --cli-login"
+    "cms:seed:login": "sanity exec scripts/seed.ts --with-user-token -- --cli-login",
+    "cms:publication": "sanity exec scripts/configure-publication.ts --with-user-token --"
   },
   "dependencies": {
     "@sanity/client": "^7.0.0",
