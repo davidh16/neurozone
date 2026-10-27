@@ -1,0 +1,13 @@
+node_modules/
+dist/
+studio-dist/
+.sanity/
+.wrangler/
+.env
+.env.*
+!.env.example
+.dev.vars
+src/generated/
+.DS_Store
+*.tsbuildinfo
+docs/ACCOUNTS-AND-SERVICES.md

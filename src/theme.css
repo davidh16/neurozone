@@ -1,0 +1,57 @@
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/manrope-400.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/manrope-500.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/manrope-600.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/manrope-700.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('/fonts/manrope-800.ttf') format('truetype');
+}
+
+:root {
+  --color-background: #F1EAE4;
+  --color-surface: #ffffff;
+  --color-primary: #540168;
+  --color-primary-hover: #540168;
+  --color-heading: #540168;
+  --color-text: #540168;
+  --color-muted: #540168;
+  --color-accent: #D9CCE4;
+  --color-tint: #D9CCE4;
+  --color-border: #D9CCE4;
+  --color-on-primary: #F1EAE4;
+  --color-error: #540168;
+  --font-body: 'Manrope', 'Avenir Next', 'Segoe UI', sans-serif;
+  --radius: 1.5rem;
+  --content-width: 1240px;
+}

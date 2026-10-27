@@ -1,0 +1,119 @@
+import { useEffect, useRef, useState } from 'react'
+import { ArrowUpRight, ArrowRight, Menu, X, Phone, Mail, MessageCircle, Instagram, Facebook, MoveUpRight, Plus, MapPin, Clock } from 'lucide-react'
+import { imageUrl, pages, phoneLink, safeLink, whatsappLink, type PageContent, type PageId, type Photo, type SiteContent } from './content'
+import { ContactForm } from './ContactForm'
+
+export function Brand({ light = false }: { light?: boolean }) {
+  return <a className={`brand${light ? ' brand-light' : ''}`} href="/" aria-label="Neurozone — naslovna"><img src={light ? '/images/neurozone-logo-light.svg' : '/images/neurozone-logo.svg'} alt="Neurozone Fizioterapija" width="1040" height="240" /></a>
+}
+
+function PhotoBlock({ photo, className = '', eager = false }: { photo: Photo; className?: string; eager?: boolean }) {
+  const source = imageUrl(photo, import.meta.env?.VITE_SANITY_PROJECT_ID, import.meta.env?.VITE_SANITY_DATASET)
+  return <figure className={`photo ${className}`}>
+    {source ? <img src={source} alt={photo.alt || ''} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'} style={{ objectPosition: `${(photo.hotspot?.x ?? .5) * 100}% ${(photo.hotspot?.y ?? .5) * 100}%` }} /> : <div className="photo-empty" aria-label="Mjesto za fotografiju" />}
+    {photo.caption && <figcaption>{photo.caption}</figcaption>}
+  </figure>
+}
+
+function Heading({ text }: { text: string }) {
+  const [first, ...rest] = text.split('\n')
+  return <>{first}{rest.length > 0 && <><br /><span>{rest.join(' ')}</span></>}</>
+}
+
+function Paragraphs({ text }: { text: string }) {
+  return <>{text.split(/\n\s*\n/).filter(Boolean).map((paragraph, index) => <p key={index}>{paragraph}</p>)}</>
+}
+
+function ContactLink({ href, children, className = '' }: { href?: string; children: React.ReactNode; className?: string }) {
+  return href ? <a className={className} href={href}>{children}</a> : <span className={`${className} unavailable`}>{children}</span>
+}
+
+function Header({ current }: { current?: PageId }) {
+  const [open, setOpen] = useState(false)
+  const menuButton = useRef<HTMLButtonElement>(null)
+  return <header className="site-header" onKeyDown={event => { if (event.key === 'Escape' && open) { setOpen(false); menuButton.current?.focus() } }}><div className="header-inner shell">
+    <Brand />
+    <button ref={menuButton} className="menu-toggle" aria-expanded={open} aria-controls="main-navigation" aria-label={open ? 'Zatvori izbornik' : 'Otvori izbornik'} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
+    <nav id="main-navigation" className={open ? 'navigation is-open' : 'navigation'} aria-label="Glavna navigacija">
+      {pages.filter(page => page.id !== 'contact').map(page => <a key={page.id} href={page.path} aria-current={page.id === current ? 'page' : undefined} onClick={() => setOpen(false)}>{page.label}</a>)}
+      <a href="/kontakt/" className="button nav-cta" aria-current={current === 'contact' ? 'page' : undefined} onClick={() => setOpen(false)}>Javite se <ArrowUpRight size={17} /></a>
+    </nav>
+  </div></header>
+}
+
+function Footer({ contact }: { contact: PageContent }) {
+  return <footer className="site-footer"><div className="shell">
+    <div className="footer-top"><Brand light /><p>{contact.footerText}</p><div className="socials">
+      {safeLink(contact.instagram) && <a href={safeLink(contact.instagram)} target="_blank" rel="noreferrer" aria-label="Instagram"><Instagram /></a>}
+      {safeLink(contact.facebook) && <a href={safeLink(contact.facebook)} target="_blank" rel="noreferrer" aria-label="Facebook"><Facebook /></a>}
+    </div></div>
+    <div className="footer-bottom"><span>© {new Date().getFullYear()} Neurozone</span><nav aria-label="Navigacija u podnožju">{pages.slice(1).map(page => <a key={page.id} href={page.path}>{page.label}</a>)}<a href="/kontakt/#privatnost">Privatnost</a></nav></div>
+  </div></footer>
+}
+
+function Cta({ page }: { page: PageContent }) {
+  return <section className="contact-banner shell"><div><span className="eyebrow">KONTAKT</span><h2><Heading text={page.ctaHeading || ''} /></h2></div><a className="button" href="/kontakt/">Javite se <ArrowUpRight size={20} /></a></section>
+}
+
+function Home({ content }: { content: SiteContent }) {
+  const home = content.home
+  return <>
+    <section className="hero shell">
+      <div className="hero-copy"><span className="eyebrow"><span className="status-dot" />{home.eyebrow}</span><h1><Heading text={home.heading} /></h1><p className="lead">{home.intro}</p><div className="hero-actions"><a className="button" href="/usluge/">Istražite usluge <ArrowUpRight size={19} /></a></div></div>
+      <div className="hero-visual"><PhotoBlock photo={home.photo} eager className="hero-photo" /><div className="image-tag"><span className="tag-icon"><MoveUpRight size={27} /></span><div>Neurozone<small>Fizioterapija</small></div></div></div>
+    </section>
+    <section id="upoznajte" className="about-section shell"><div className="about-visual"><PhotoBlock photo={content.about.photo} /><span className="image-index">01 — O MENI</span></div><div className="section-copy"><span className="eyebrow">OSOBA IZA NEUROZONE</span><h2><Heading text={home.sectionHeading} /></h2><Paragraphs text={home.body} /><a href="/o-meni/" className="text-link">Više o Zvonimiru <ArrowUpRight size={20} /></a></div></section>
+    <section className="services-overview"><div className="shell"><div className="section-heading"><div><span className="eyebrow">USLUGE</span><h2><Heading text={home.servicesHeading || ''} /></h2></div><a className="text-link" href="/usluge/">Sve usluge <ArrowUpRight size={20} /></a></div><div className="service-cards">{content.services.services?.slice(0, 3).map((service, index) => <a href={`/usluge/#${encodeURIComponent(service._key)}`} className="service-card" key={service._key}><span className="service-card-top"><span>0{index + 1}</span><Plus size={22} strokeWidth={1.2} /></span><h3>{service.title}</h3><p>{service.description}</p><span className="card-link">Saznajte više <ArrowUpRight size={19} /></span></a>)}</div></div></section>
+    <Cta page={home} />
+  </>
+}
+
+function About({ page }: { page: PageContent }) {
+  return <><section className="interior-hero shell"><div><span className="eyebrow">{page.eyebrow}</span><h1><Heading text={page.heading} /></h1><p className="lead">{page.intro}</p><a className="button" href="/kontakt/">Javite se <ArrowUpRight size={20} /></a></div><PhotoBlock photo={page.photo} eager /></section><section className="story-section shell"><span className="eyebrow">MOJ PRISTUP</span><div><h2>{page.sectionHeading}</h2><div className="prose"><Paragraphs text={page.body} /></div></div></section><Cta page={page} /></>
+}
+
+function Services({ page }: { page: PageContent }) {
+  return <><section className="page-intro shell"><span className="eyebrow">{page.eyebrow}</span><div><h1><Heading text={page.heading} /></h1><p className="lead">{page.intro}</p></div></section><section className="service-list shell" aria-label="Pregled usluga">{page.services?.map((service, index) => <article className="service-row" id={service._key} key={service._key}><span className="service-number">{String(index + 1).padStart(2, '0')}</span><h2>{service.title}</h2><div><Paragraphs text={service.description} /><a className="text-link" href={`/kontakt/?usluga=${encodeURIComponent(service.title)}#obrazac`}>Pitajte o ovoj usluzi <ArrowUpRight size={18} /></a></div></article>)}</section><section className="service-note shell"><PhotoBlock photo={page.photo} /><div><span className="eyebrow">KONTAKT</span><h2>{page.sectionHeading}</h2><p>{page.body}</p><a href="/kontakt/" className="button">Razgovarajmo <ArrowUpRight size={19} /></a></div></section></>
+}
+
+function Contact({ page, preview }: { page: PageContent; preview: boolean }) {
+  const privacyDetails = useRef<HTMLDetailsElement>(null)
+  useEffect(() => {
+    const openPrivacy = () => {
+      const details = privacyDetails.current
+      if (!details) return
+      details.open = true
+      details.closest('section')?.scrollIntoView({ block: 'start' })
+    }
+    const followHash = () => {
+      if (window.location.hash === '#privatnost') openPrivacy()
+    }
+    // A repeated click must reopen the section even when the hash is unchanged.
+    const followLink = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+      const anchor = event.target instanceof Element ? event.target.closest('a[href]') : null
+      if (!(anchor instanceof HTMLAnchorElement)) return
+      const url = new URL(anchor.href)
+      if (url.origin === window.location.origin && url.pathname === window.location.pathname && url.search === window.location.search && url.hash === '#privatnost') openPrivacy()
+    }
+    followHash()
+    window.addEventListener('hashchange', followHash)
+    document.addEventListener('click', followLink)
+    return () => {
+      window.removeEventListener('hashchange', followHash)
+      document.removeEventListener('click', followLink)
+    }
+  }, [])
+  const email = page.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(page.email) ? page.email : undefined
+  return <><section className="page-intro shell contact-intro"><span className="eyebrow">{page.eyebrow}</span><div><h1><Heading text={page.heading} /></h1><p className="lead">{page.intro}</p></div></section><div className="contact-layout shell"><section className="contact-details" aria-label="Kontakt informacije">
+    <ContactLink href={phoneLink(page.phone)} className="contact-option"><Phone size={23} /><span><small>NAZOVITE</small><strong>{page.phone || 'Broj telefona uskoro'}</strong></span><ArrowUpRight size={22} /></ContactLink>
+    <ContactLink href={whatsappLink(page.whatsapp)} className="contact-option"><MessageCircle size={23} /><span><small>WHATSAPP</small><strong>{page.whatsapp || 'Kontakt uskoro'}</strong></span><ArrowUpRight size={22} /></ContactLink>
+    <ContactLink href={email ? `mailto:${email}` : undefined} className="contact-option"><Mail size={23} /><span><small>E-POŠTA</small><strong>{email || 'E-pošta uskoro'}</strong></span><ArrowUpRight size={22} /></ContactLink>
+    {(page.address || page.hours) && <div className="location-info">{page.address && <div><MapPin size={21} /><p>{page.address}</p></div>}{page.hours && <div><Clock size={21} /><p>{page.hours}</p></div>}</div>}
+    <div className="contact-socials">{(safeLink(page.instagram) || safeLink(page.facebook)) && <><span className="eyebrow">PRATITE NEUROZONE</span><div>{safeLink(page.instagram) && <a className="text-link" href={safeLink(page.instagram)} target="_blank" rel="noreferrer"><Instagram size={19} /> Instagram</a>}{safeLink(page.facebook) && <a className="text-link" href={safeLink(page.facebook)} target="_blank" rel="noreferrer"><Facebook size={19} /> Facebook</a>}</div></>}</div>
+  </section><section id="obrazac" className="form-panel"><h2>{page.sectionHeading}</h2><p>{page.body}</p><ContactForm preview={preview} placeholder={page.isPlaceholder !== false} /></section></div><section className="privacy-section shell" id="privatnost"><details ref={privacyDetails}><summary>Privatnost i obrada podataka <Plus size={18} /></summary><div className="prose"><Paragraphs text={page.privacy || ''} /></div></details></section></>
+}
+
+export function App({ content, page, preview = false }: { content: SiteContent; page?: PageId; preview?: boolean }) {
+  return <><a className="skip-link" href="#sadrzaj">Preskoči na sadržaj</a><Header current={page} /><main id="sadrzaj">{page === 'home' ? <Home content={content} /> : page === 'about' ? <About page={content.about} /> : page === 'services' ? <Services page={content.services} /> : page === 'contact' ? <Contact page={content.contact} preview={preview} /> : <section className="not-found shell"><span className="eyebrow">404</span><h1>Ovdje nema stranice.</h1><p>Vratite se na naslovnu i pronađite ono što tražite.</p><a href="/" className="button">Na naslovnu <ArrowRight size={19} /></a></section>}</main><Footer contact={content.contact} />{page && content[page].isPlaceholder !== false && <div className="demo-note">Ogledni sadržaj · tekst i fotografije bit će zamijenjeni.</div>}</>
+}

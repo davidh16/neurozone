@@ -1,0 +1,3 @@
+# Use Sanity and Cloudflare
+
+Use Sanity as the managed CMS foundation and Cloudflare for website hosting, configuring fixed content forms and actual-layout previews. Their free tiers appear suitable for this small website, and using managed content storage avoids building and maintaining an entire CMS; Zvonimir accepts administrator access, so Sanity Free's lack of a restricted Editor role is acceptable. The Croatian editing interface and previews still require integration work and validation. The bilingual editor originally considered with this choice is removed by ADR-0003; Sanity and Cloudflare remain the accepted foundation.

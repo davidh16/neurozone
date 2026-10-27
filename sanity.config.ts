@@ -1,0 +1,31 @@
+import { defineConfig } from 'sanity'
+import { structureTool } from 'sanity/structure'
+import { hrHRLocale } from '@sanity/locale-hr-hr'
+import { schemaTypes } from './studio/schema'
+import { PreviewPane } from './studio/PreviewPane'
+import { pages } from './src/content'
+
+const projectId = process.env.SANITY_STUDIO_PROJECT_ID
+if (!projectId) throw new Error('Dodajte SANITY_STUDIO_PROJECT_ID u .env prije pokretanja uređivača. Upute su u README.md.')
+
+export default defineConfig({
+  name: 'neurozone', title: 'Neurozone · Uređivanje', projectId,
+  dataset: process.env.SANITY_STUDIO_DATASET || 'production',
+  plugins: [hrHRLocale(), structureTool({
+    title: 'Stranice',
+    structure: builder => builder.list().title('Neurozone').items(
+      pages.map(page => builder.listItem().id(page.id).title(page.label).child(
+        builder.document().schemaType(`${page.id}Page`).documentId(page.id).title(page.label).views([
+          builder.view.form().title('Uredi sadržaj'),
+          builder.view.component(PreviewPane).title('Pretpregled'),
+        ]),
+      )),
+    ),
+  })],
+  i18n: { locales: locales => locales.filter(locale => locale.id === 'hr-HR') },
+  schema: { types: schemaTypes, templates: [] },
+  document: {
+    newDocumentOptions: () => [],
+    actions: actions => actions.filter(action => action.action === 'publish' || action.action === 'discardChanges' || action.action === 'restore'),
+  },
+})

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neurozone local preview checks</title>
+<style>
+  body { margin: 20px; background: #eee; color: #222; font: 16px system-ui; }
+  nav { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  select, button { padding: 10px; font: inherit; }
+  iframe { display: block; border: 1px solid #777; height: 800px; background: white; }
+</style>
+<h1>Local preview checks</h1>
+<p>Development-only fixture; not included in the production build. No CMS account or email delivery.</p>
+<nav>
+  <label>Width <select id="width"><option>320</option><option selected>390</option><option>768</option><option>1280</option></select></label>
+  <label>Content <select id="content"><option value="normal">Normal</option><option value="long">Long</option><option value="short">Short</option></select></label>
+  <label>Page <select id="page"><option value="home">Home</option><option value="about">About</option><option value="services">Services</option><option value="contact">Contact</option></select></label>
+  <button id="untrusted">Send untrusted message</button>
+</nav>
+<iframe id="preview" title="Website preview" src="http://localhost:4173/preview/?page=home"></iframe>
+<script type="module">
+  import { demoContent } from '../src/demo-content.ts'
+  const frame = document.querySelector('#preview')
+  const width = document.querySelector('#width')
+  const mode = document.querySelector('#content')
+  const page = document.querySelector('#page')
+  function send(type = 'neurozone:content') {
+    const content = structuredClone(demoContent)
+    for (const entry of Object.values(content)) {
+      if (mode.value === 'long') {
+        entry.heading = 'Dugi naslov za provjeru prilagodljivog rasporeda i prikaza sadržaja na malom zaslonu.'
+        entry.intro = entry.intro.repeat(4)
+        entry.body = entry.body.repeat(6)
+        entry.email = `${'a'.repeat(70)}@example.com`
+        entry.photo.caption = 'Dugi opis fotografije. '.repeat(8)
+        entry.services?.forEach(service => {
+          service.title = 'Vrlo dugi naziv usluge za provjeru prijeloma naslova'
+          service.description = service.description.repeat(5)
+        })
+      }
+      if (mode.value === 'short') {
+        entry.heading = 'Naslov'
+        entry.intro = ''
+        entry.body = ''
+        entry.eyebrow = ''
+        entry.photo = { alt: '' }
+        entry.services = []
+      }
+    }
+    frame.contentWindow.postMessage({ type, content }, 'http://localhost:4173')
+  }
+  width.onchange = () => { frame.style.width = `${width.value}px` }
+  mode.onchange = () => send()
+  page.onchange = () => { frame.src = `http://localhost:4173/preview/?page=${page.value}` }
+  document.querySelector('#untrusted').onclick = () => send('untrusted:content')
+  frame.onload = () => send()
+  window.addEventListener('message', event => {
+    if (event.origin === 'http://localhost:4173' && event.source === frame.contentWindow && event.data?.type === 'neurozone:ready') send()
+  })
+  width.onchange()
+  send()
+</script>
+</html>
