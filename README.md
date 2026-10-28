@@ -1,6 +1,6 @@
 # Neurozone
 
-Croatian physiotherapy website with four statically rendered pages and a separate Sanity Studio. The website is hosted on Cloudflare Pages at https://neurozone.hr, with its editor at https://neurozone.sanity.studio/. Source is in the private `davidh16/neurozone` GitHub repository. Publishing a page in Sanity triggers a Pages rebuild. Content is still marked as placeholder; contact-form delivery is enabled. See [remaining work](docs/REMAINING-WORK.md).
+Croatian physiotherapy website with four statically rendered pages and a separate Sanity Studio. The website is hosted on Cloudflare Pages at https://neurozone.hr, with its editor at https://neurozone.sanity.studio/. Source is in the private `davidh16/neurozone` GitHub repository. Publishing a page in Sanity triggers a Pages rebuild. David confirmed the content and Zvone’s onboarding are complete. Contact-form delivery is enabled; search indexing remains unchanged. See [remaining work](docs/REMAINING-WORK.md).
 
 External setup checklist: [deployment and handoff](docs/DEPLOYMENT.md). Owner instructions: [Upute za Zvonimira](docs/UPUTE-ZA-ZVONIMIRA.md).
 
@@ -44,6 +44,6 @@ The contact handler uses the configured Resend sender and Cloudflare Turnstile w
 - `SITE_ORIGIN`: exact production origin, e.g. `https://neurozone.hr`.
 - `CONTACT_ENABLED=true`: explicit server-side activation after privacy copy and delivery testing.
 
-The public build needs `VITE_TURNSTILE_SITE_KEY`. `VITE_CONTACT_ENABLED=true` explicitly enables the public form even while content retains placeholder flags; Studio previews always disable submissions. The server also requires `CONTACT_ENABLED=true`. Both production switches were enabled at David’s request on 28 October 2026 after the privacy notice was published. Messages go to `info@neurozone.hr`, hosted by Infomaniak, through the verified Resend sender `web@mail.neurozone.hr`. Indexing remains disabled while placeholder content is allowed.
+The public build needs `VITE_TURNSTILE_SITE_KEY`. `VITE_CONTACT_ENABLED=true` explicitly enables the public form even while content retains placeholder flags; Studio previews always disable submissions. The server also requires `CONTACT_ENABLED=true`. Both production switches were enabled at David’s request on 28 October 2026 after the privacy notice was published. Messages go to `info@neurozone.hr`, hosted by Infomaniak, through the verified Resend sender `web@mail.neurozone.hr`. David confirmed the content and Zvone’s onboarding are complete. Existing CMS placeholder flags and indexing settings remain unchanged by the form activation.
 
-Before launch, replace placeholders, review photography, complete contact/privacy details, and set `ALLOW_PLACEHOLDER_CONTENT=false`. Placeholder builds emit no-index directives. Production launch and account setup remain unfinished.
+Before enabling search indexing, clear the remaining CMS placeholder flags and set `ALLOW_PLACEHOLDER_CONTENT=false`. Placeholder builds emit no-index directives. Content and owner onboarding were confirmed complete by David on 28 October 2026.
