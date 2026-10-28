@@ -13,7 +13,7 @@ declare global {
 
 export function ContactForm({ preview, placeholder }: { preview: boolean; placeholder: boolean }) {
   const [siteKey, setSiteKey] = useState<string | undefined>(undefined)
-  const enabled = Boolean(siteKey) && !preview && !placeholder
+  const enabled = Boolean(siteKey) && !preview && (!placeholder || import.meta.env?.VITE_CONTACT_ENABLED === 'true')
   const [token, setToken] = useState('')
   const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle')
   const [message, setMessage] = useState('')

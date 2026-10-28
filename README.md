@@ -1,6 +1,6 @@
 # Neurozone
 
-Croatian physiotherapy website with four statically rendered pages and a separate Sanity Studio. The website is hosted on Cloudflare Pages at https://neurozone.hr, with its editor at https://neurozone.sanity.studio/. Source is in the private `davidh16/neurozone` GitHub repository. Publishing a page in Sanity triggers a Pages rebuild. Content is still marked as placeholder and contact-form delivery is disabled. See [remaining work](docs/REMAINING-WORK.md).
+Croatian physiotherapy website with four statically rendered pages and a separate Sanity Studio. The website is hosted on Cloudflare Pages at https://neurozone.hr, with its editor at https://neurozone.sanity.studio/. Source is in the private `davidh16/neurozone` GitHub repository. Publishing a page in Sanity triggers a Pages rebuild. Content is still marked as placeholder; contact-form delivery is enabled. See [remaining work](docs/REMAINING-WORK.md).
 
 External setup checklist: [deployment and handoff](docs/DEPLOYMENT.md). Owner instructions: [Upute za Zvonimira](docs/UPUTE-ZA-ZVONIMIRA.md).
 
@@ -35,7 +35,7 @@ Cloudflare Pages is the sole website host. The build command is `npm run build`,
 
 The Sanity webhook excludes drafts and release versions. Reconfigure it only when necessary with `npm run cms:publication -- --hook-file /path/to/private-hook-url.txt`; never commit the hook URL. A live publication test verified the new homepage revision reached the website while unrelated published pages and drafts remained unchanged.
 
-The contact handler is implemented for Resend and Cloudflare Turnstile. No accounts, keys, or email sending have been connected. Configure these as Cloudflare runtime secrets/settings before activation:
+The contact handler uses the configured Resend sender and Cloudflare Turnstile widget. Production runtime secrets/settings are:
 
 - `RESEND_API_KEY`: transactional sending credential.
 - `TURNSTILE_SECRET_KEY`: server verification secret.
@@ -44,6 +44,6 @@ The contact handler is implemented for Resend and Cloudflare Turnstile. No accou
 - `SITE_ORIGIN`: exact production origin, e.g. `https://neurozone.hr`.
 - `CONTACT_ENABLED=true`: explicit server-side activation after privacy copy and delivery testing.
 
-The public build needs `VITE_TURNSTILE_SITE_KEY`. Keep the form disabled until the real privacy notice, sender setup, and delivery checks are complete. The contact document's placeholder flag also disables the form. Resend remains unconfigured; the business mailbox `info@neurozone.hr` already sends and receives through Infomaniak.
+The public build needs `VITE_TURNSTILE_SITE_KEY`. `VITE_CONTACT_ENABLED=true` explicitly enables the public form even while content retains placeholder flags; Studio previews always disable submissions. The server also requires `CONTACT_ENABLED=true`. Both production switches were enabled at David’s request on 28 October 2026 after the privacy notice was published. Messages go to `info@neurozone.hr`, hosted by Infomaniak, through the verified Resend sender `web@mail.neurozone.hr`. Indexing remains disabled while placeholder content is allowed.
 
 Before launch, replace placeholders, review photography, complete contact/privacy details, and set `ALLOW_PLACEHOLDER_CONTENT=false`. Placeholder builds emit no-index directives. Production launch and account setup remain unfinished.
