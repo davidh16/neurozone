@@ -69,7 +69,7 @@ function Home({ content }: { content: SiteContent }) {
 }
 
 function About({ page }: { page: PageContent }) {
-  return <><section className="interior-hero shell"><div><span className="eyebrow">{page.eyebrow}</span><h1><Heading text={page.heading} /></h1><p className="lead">{page.intro}</p><a className="button" href="/kontakt/">Javite se <ArrowUpRight size={20} /></a></div><PhotoBlock photo={page.photo} eager /></section><section className="story-section shell"><span className="eyebrow">MOJ PRISTUP</span><div><h2>{page.sectionHeading}</h2><div className="prose"><Paragraphs text={page.body} /></div></div></section><Cta page={page} /></>
+  return <><section className="interior-hero shell"><div><span className="eyebrow">{page.eyebrow}</span><h1><Heading text={page.heading} /></h1><p className="lead">{page.intro}</p><a className="button" href="/kontakt/">Javite se <ArrowUpRight size={20} /></a></div></section><section className="story-section shell"><PhotoBlock photo={page.photo} /><div><h2>{page.sectionHeading}</h2><div className="prose"><Paragraphs text={page.body} /></div></div></section><Cta page={page} /></>
 }
 
 function Services({ page }: { page: PageContent }) {
