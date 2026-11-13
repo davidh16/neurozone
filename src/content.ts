@@ -1,3 +1,5 @@
+import type { BlogPost } from './blog'
+
 export type PageId = 'home' | 'about' | 'services' | 'contact'
 
 export type Photo = {
@@ -35,7 +37,7 @@ export type PageContent = {
   isPlaceholder?: boolean
 }
 
-export type SiteContent = Record<PageId, PageContent>
+export type SiteContent = Record<PageId, PageContent> & { posts?: BlogPost[] }
 
 export const pages: { id: PageId; path: string; label: string }[] = [
   { id: 'home', path: '/', label: 'Naslovna' },

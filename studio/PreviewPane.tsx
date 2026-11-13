@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Box, Button, Card, Flex, Stack, Text } from '@sanity/ui'
 import { useClient } from 'sanity'
 import type { UserViewComponent } from 'sanity/structure'
+import { blogQuery, type BlogPost } from '../src/blog'
 import { demoContent } from '../src/demo-content'
 import { normalizePage, pages, type SiteContent } from '../src/content'
 import { previewSizing } from './previewSizing'
@@ -16,7 +17,9 @@ export const PreviewPane: UserViewComponent = ({ document }) => {
   const [error, setError] = useState('')
   const [deployment, setDeployment] = useState('Status javne stranice još nije dostupan.')
   const pageId = document.displayed?._id?.replace(/^drafts\./, '')
+  const isBlog = document.displayed?._type === 'blogPost'
   const page = pages.find(item => item.id === pageId)
+  const publicPath = isBlog ? `/blog/${(document.displayed?.slug as { current?: string })?.current || ''}/` : page?.path || '/'
   const website = process.env.SANITY_STUDIO_PREVIEW_URL || 'http://localhost:5173'
   const origin = new URL(website).origin
   const { scale, frameHeight } = previewSizing(area, width)
@@ -39,17 +42,19 @@ export const PreviewPane: UserViewComponent = ({ document }) => {
 
   useEffect(() => {
     let active = true
-    client.withConfig({ perspective: 'published', useCdn: false }).fetch('*[_id in $ids]', { ids: pages.map(item => item.id) }).then(documents => {
-      if (active) setPublished(Object.fromEntries(pages.map(item => [item.id, normalizePage(documents.find((entry: { _id: string }) => entry._id === item.id), demoContent[item.id])])) as SiteContent)
+    client.withConfig({ perspective: 'published', useCdn: false }).fetch('{"pages": *[_id in $ids], "posts": ' + blogQuery + '}', { ids: pages.map(item => item.id) }).then(result => {
+      if (active) setPublished({ ...Object.fromEntries(pages.map(item => [item.id, normalizePage(result.pages.find((entry: { _id: string }) => entry._id === item.id), demoContent[item.id])])), posts: result.posts } as SiteContent)
     }).catch(() => { if (active) setError('Nije moguće učitati objavljeni sadržaj. Provjerite vezu i ponovno otvorite pretpregled.') })
     return () => { active = false }
   }, [client])
 
   const send = useCallback(() => {
-    if (!page || !published) return
-    const content = { ...published, [page.id]: normalizePage(document.displayed, demoContent[page.id]) }
+    if ((!page && !isBlog) || !published) return
+    const content = page ? { ...published, [page.id]: normalizePage(document.displayed, demoContent[page.id]) } : { ...published }
+    const post = isBlog ? { ...document.displayed, slug: { current: (document.displayed?.slug as { current?: string })?.current || 'pretpregled' }, title: document.displayed?.title || 'Naslov objave', publishedAt: Number.isFinite(Date.parse(document.displayed?.publishedAt as string)) ? document.displayed?.publishedAt : new Date().toISOString() } as BlogPost : undefined
+    if (post) content.posts = [post, ...(published.posts || []).filter(item => item._id !== pageId)].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
     iframe.current?.contentWindow?.postMessage({ type: 'neurozone:content', content }, origin)
-  }, [published, document.displayed, page, origin])
+  }, [published, document.displayed, page, pageId, isBlog, origin])
 
   useEffect(() => {
     const ready = (event: MessageEvent) => {
@@ -81,7 +86,7 @@ export const PreviewPane: UserViewComponent = ({ document }) => {
         <Button text="Računalo" mode={width === 1280 ? 'default' : 'ghost'} onClick={() => setWidth(1280)} />
         <Button text="Mobitel" mode={width === 390 ? 'default' : 'ghost'} onClick={() => setWidth(390)} />
         <Button text="Osvježi" mode="ghost" onClick={send} />
-        <Button as="a" href={`${origin}${page?.path || '/'}`} target="_blank" rel="noreferrer" text="Javna stranica ↗" mode="ghost" />
+        <Button as="a" href={`${origin}${publicPath}`} target="_blank" rel="noreferrer" text="Javna stranica ↗" mode="ghost" />
       </Flex>
       <Text size={1} muted>{deployment}</Text>
       <Text size={1} muted>Pretpregled nacrta · {width} px{scale < 1 ? ` · prikaz ${Math.round(scale * 100)} %` : ''} · objava vrijedi samo za otvorenu stranicu.</Text>
@@ -89,7 +94,7 @@ export const PreviewPane: UserViewComponent = ({ document }) => {
     </Stack></Card>
     <Box ref={previewArea} flex={1} style={{ minHeight: 0, minWidth: 0, overflow: 'hidden', background: '#e9eee5', padding: 12 }}>
       {published && <div style={{ position: 'relative', width: width * scale, height: frameHeight * scale, margin: '0 auto', overflow: 'hidden' }}>
-        <iframe ref={iframe} title="Pretpregled web-stranice" src={`${origin}/preview/?page=${page?.id || 'home'}`} onLoad={send} sandbox="allow-scripts allow-same-origin" style={{ position: 'absolute', top: 0, left: 0, width, height: frameHeight, transform: `scale(${scale})`, transformOrigin: 'top left', boxSizing: 'border-box', border: '1px solid #d9dfd5', background: 'white', display: 'block' }} />
+        <iframe ref={iframe} title="Pretpregled web-stranice" src={`${origin}/preview/?page=${isBlog ? 'blog' : page?.id || 'home'}${isBlog ? `&post=${encodeURIComponent(pageId || '')}` : ''}`} onLoad={send} sandbox="allow-scripts allow-same-origin" style={{ position: 'absolute', top: 0, left: 0, width, height: frameHeight, transform: `scale(${scale})`, transformOrigin: 'top left', boxSizing: 'border-box', border: '1px solid #d9dfd5', background: 'white', display: 'block' }} />
       </div>}
     </Box>
   </Flex>

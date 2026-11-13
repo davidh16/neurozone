@@ -3,10 +3,11 @@ import { readFile, access } from 'node:fs/promises'
 import { spawnSync } from 'node:child_process'
 import { test } from 'node:test'
 import { loadEnv } from 'vite'
-import { pages } from '../src/content'
+import { type SiteContent, pages } from '../src/content'
 
 test('all public routes contain prerendered content and Croatian metadata', async () => {
-  for (const page of pages) {
+  const content = JSON.parse(await readFile('src/generated/content.json', 'utf8')) as SiteContent
+  for (const page of [...pages, ...(content.posts?.length ? [{ path: '/blog/' }] : []), ...(content.posts || []).map(post => ({ path: `/blog/${post.slug.current}/` }))]) {
     const html = await readFile(`dist${page.path}index.html`, 'utf8')
     assert.match(html, /<html lang="hr">/)
     assert.match(html, /<h1>/)
@@ -44,4 +45,22 @@ test('unconfigured production launch fails rather than publishing demo content',
   })
   assert.notEqual(result.status, 0)
   assert.match(result.stderr, /Sanity project is required/)
+})
+
+
+test('public Blog routes and links follow published post availability', async () => {
+  const content = JSON.parse(await readFile('src/generated/content.json', 'utf8')) as SiteContent
+  const sitemap = await readFile('dist/sitemap.xml', 'utf8')
+  for (const page of pages) {
+    const html = await readFile(`dist${page.path}index.html`, 'utf8')
+    if (content.posts?.length) assert.match(html, /href="\/blog\/"/)
+    else assert.doesNotMatch(html, /href="\/blog\/"/)
+  }
+  if (content.posts?.length) {
+    assert.match(sitemap, /<loc>[^<]+\/blog\/<\/loc>/)
+    await access('dist/blog/index.html')
+  } else {
+    assert.doesNotMatch(sitemap, /\/blog\//)
+    await assert.rejects(access('dist/blog'))
+  }
 })

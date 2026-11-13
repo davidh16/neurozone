@@ -21,6 +21,7 @@
     "cms:publication": "sanity exec scripts/configure-publication.ts --with-user-token --"
   },
   "dependencies": {
+    "@portabletext/react": "^8.0.1",
     "@sanity/client": "^7.0.0",
     "@sanity/locale-hr-hr": "^1.1.41",
     "@sanity/ui": "^4.4.9",

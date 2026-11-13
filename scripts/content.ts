@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import { loadEnv } from 'vite'
 import { createClient } from '@sanity/client'
+import { blogQuery, validBlogSlug, type BlogPost } from '../src/blog'
 import { demoContent } from '../src/demo-content'
 import { normalizePage, pages, type SiteContent } from '../src/content'
 
@@ -12,6 +13,14 @@ const revisions: Record<string, string> = {}
 if (projectId) {
   const client = createClient({ projectId, dataset: env.VITE_SANITY_DATASET || 'production', apiVersion: '2026-01-01', useCdn: false, perspective: 'published' })
   const documents = await client.fetch('*[_id in $ids]{...,photo{...,asset->{url}}}', { ids: pages.map(page => page.id) })
+  const posts = await client.fetch<BlogPost[]>(blogQuery)
+  const slugs = new Set<string>()
+  for (const post of posts) {
+    if (!validBlogSlug.test(post.slug?.current || '') || slugs.has(post.slug.current) || !post.title?.trim() || !post.excerpt?.trim() || !Number.isFinite(Date.parse(post.publishedAt)) || !post.body?.length) throw new Error(`Invalid published blog post: ${post._id}`)
+    slugs.add(post.slug.current)
+    if (post._rev) revisions[post._id] = post._rev
+  }
+  content.posts = posts
   for (const page of pages) {
     const document = documents.find((item: { _id: string }) => item._id === page.id)
     if (!document) throw new Error(`Missing published page: ${page.id}. Seed and publish every page before building.`)

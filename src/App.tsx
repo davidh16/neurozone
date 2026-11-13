@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, ArrowRight, Menu, X, Phone, Mail, MessageCircle, Instagram, Facebook, MoveUpRight, Plus, MapPin, Clock } from 'lucide-react'
 import { imageUrl, pages, phoneLink, safeLink, whatsappLink, type PageContent, type PageId, type Photo, type SiteContent } from './content'
+import { PortableText } from '@portabletext/react'
+import { blogDate, blogPath, type BlogPost } from './blog'
 import { ContactForm } from './ContactForm'
 
 export function Brand({ light = false }: { light?: boolean }) {
@@ -28,7 +30,7 @@ function ContactLink({ href, children, className = '' }: { href?: string; childr
   return href ? <a className={className} href={href}>{children}</a> : <span className={`${className} unavailable`}>{children}</span>
 }
 
-function Header({ current }: { current?: PageId }) {
+function Header({ current, showBlog }: { current?: PageId | 'blog'; showBlog: boolean }) {
   const [open, setOpen] = useState(false)
   const menuButton = useRef<HTMLButtonElement>(null)
   return <header className="site-header" onKeyDown={event => { if (event.key === 'Escape' && open) { setOpen(false); menuButton.current?.focus() } }}><div className="header-inner shell">
@@ -36,18 +38,19 @@ function Header({ current }: { current?: PageId }) {
     <button ref={menuButton} className="menu-toggle" aria-expanded={open} aria-controls="main-navigation" aria-label={open ? 'Zatvori izbornik' : 'Otvori izbornik'} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
     <nav id="main-navigation" className={open ? 'navigation is-open' : 'navigation'} aria-label="Glavna navigacija">
       {pages.filter(page => page.id !== 'contact').map(page => <a key={page.id} href={page.path} aria-current={page.id === current ? 'page' : undefined} onClick={() => setOpen(false)}>{page.label}</a>)}
+      {showBlog && <a href="/blog/" aria-current={current === 'blog' ? 'page' : undefined} onClick={() => setOpen(false)}>Blog</a>}
       <a href="/kontakt/" className="button nav-cta" aria-current={current === 'contact' ? 'page' : undefined} onClick={() => setOpen(false)}>Javite se <ArrowUpRight size={17} /></a>
     </nav>
   </div></header>
 }
 
-function Footer({ contact }: { contact: PageContent }) {
+function Footer({ contact, showBlog }: { contact: PageContent; showBlog: boolean }) {
   return <footer className="site-footer"><div className="shell">
     <div className="footer-top"><Brand light /><p>{contact.footerText}</p><div className="socials">
       {safeLink(contact.instagram) && <a href={safeLink(contact.instagram)} target="_blank" rel="noreferrer" aria-label="Instagram"><Instagram /></a>}
       {safeLink(contact.facebook) && <a href={safeLink(contact.facebook)} target="_blank" rel="noreferrer" aria-label="Facebook"><Facebook /></a>}
     </div></div>
-    <div className="footer-bottom"><span>© {new Date().getFullYear()} Neurozone</span><nav aria-label="Navigacija u podnožju">{pages.slice(1).map(page => <a key={page.id} href={page.path}>{page.label}</a>)}<a href="/kontakt/#privatnost">Privatnost</a></nav></div>
+    <div className="footer-bottom"><span>© {new Date().getFullYear()} Neurozone</span><nav aria-label="Navigacija u podnožju">{pages.slice(1).map(page => <a key={page.id} href={page.path}>{page.label}</a>)}{showBlog && <a href="/blog/">Blog</a>}<a href="/kontakt/#privatnost">Privatnost</a></nav></div>
   </div></footer>
 }
 
@@ -114,6 +117,16 @@ function Contact({ page, preview }: { page: PageContent; preview: boolean }) {
   </section><section id="obrazac" className="form-panel"><h2>{page.sectionHeading}</h2><p>{page.body}</p><ContactForm preview={preview} placeholder={page.isPlaceholder !== false} /></section></div><section className="privacy-section shell" id="privatnost"><details ref={privacyDetails}><summary>Privatnost i obrada podataka <Plus size={18} /></summary><div className="prose"><Paragraphs text={page.privacy || ''} /></div></details></section></>
 }
 
-export function App({ content, page, preview = false }: { content: SiteContent; page?: PageId; preview?: boolean }) {
-  return <><a className="skip-link" href="#sadrzaj">Preskoči na sadržaj</a><Header current={page} /><main id="sadrzaj">{page === 'home' ? <Home content={content} /> : page === 'about' ? <About page={content.about} /> : page === 'services' ? <Services page={content.services} /> : page === 'contact' ? <Contact page={content.contact} preview={preview} /> : <section className="not-found shell"><span className="eyebrow">404</span><h1>Ovdje nema stranice.</h1><p>Vratite se na naslovnu i pronađite ono što tražite.</p><a href="/" className="button">Na naslovnu <ArrowRight size={19} /></a></section>}</main><Footer contact={content.contact} />{page && content[page].isPlaceholder !== false && <div className="demo-note">Ogledni sadržaj · tekst i fotografije bit će zamijenjeni.</div>}</>
+function Blog({ posts }: { posts: BlogPost[] }) {
+  return <><section className="page-intro shell"><span className="eyebrow">BLOG</span><div><h1>Znanje za<br /><span>bolje kretanje.</span></h1><p className="lead">Tekstovi o fizioterapiji, pokretu i zdravlju.</p></div></section><section className="blog-grid shell" aria-label="Blog objave">{posts.length ? posts.map(post => <article className="blog-card" key={post._id}><a href={`/blog/${post.slug.current}/`}>{post.cover && <PhotoBlock photo={post.cover} />}<time dateTime={post.publishedAt}>{blogDate(post.publishedAt)}</time><h2>{post.title}</h2><p>{post.excerpt}</p><span className="text-link">Pročitajte više <ArrowUpRight size={19} /></span></a></article>) : <p className="blog-empty">Prve objave stižu uskoro.</p>}</section></>
+}
+
+function BlogArticle({ post }: { post: BlogPost }) {
+  return <article className="blog-article shell"><header><a href={blogPath} className="text-link">Sve objave <ArrowRight size={18} /></a><time dateTime={post.publishedAt}>{blogDate(post.publishedAt)}</time><h1>{post.title || 'Naslov objave'}</h1><p className="lead">{post.excerpt}</p></header>{post.cover && <PhotoBlock photo={post.cover} eager className="blog-cover" />}<div className="blog-prose prose"><PortableText value={post.body || []} components={{ types: { image: ({ value }) => <PhotoBlock photo={value} /> }, marks: { link: ({ value, children }) => { const href = safeLink(value?.href); return href ? <a href={href}>{children}</a> : <>{children}</> } } }} /></div><a href={blogPath} className="text-link">Sve objave <ArrowRight size={18} /></a></article>
+}
+
+export function App({ content, page, post, preview = false }: { content: SiteContent; page?: PageId | 'blog'; post?: BlogPost; preview?: boolean }) {
+  const showBlog = preview || Boolean(content.posts?.length)
+  if (page === 'blog' && !showBlog) page = undefined
+  return <><a className="skip-link" href="#sadrzaj">Preskoči na sadržaj</a><Header current={page} showBlog={showBlog} /><main id="sadrzaj">{page === 'blog' ? post ? <BlogArticle post={post} /> : <Blog posts={content.posts || []} /> : page === 'home' ? <Home content={content} /> : page === 'about' ? <About page={content.about} /> : page === 'services' ? <Services page={content.services} /> : page === 'contact' ? <Contact page={content.contact} preview={preview} /> : <section className="not-found shell"><span className="eyebrow">404</span><h1>Ovdje nema stranice.</h1><p>Vratite se na naslovnu i pronađite ono što tražite.</p><a href="/" className="button">Na naslovnu <ArrowRight size={19} /></a></section>}</main><Footer contact={content.contact} showBlog={showBlog} />{page && page !== 'blog' && content[page].isPlaceholder !== false && <div className="demo-note">Ogledni sadržaj · tekst i fotografije bit će zamijenjeni.</div>}</>
 }
