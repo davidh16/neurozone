@@ -66,6 +66,7 @@ p, a, strong, figcaption { overflow-wrap: anywhere; }
 .section-copy .text-link { margin-top: 8px; }
 .services-overview { background: var(--color-tint); padding-block: 76px; }
 .section-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 25px; margin-bottom: 36px; }
+.section-heading > .text-link { flex-shrink: 0; white-space: nowrap; }
 .section-heading h2 { margin-top: 14px; }
 .service-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .service-card { padding: 30px; background: var(--color-background); border-radius: 13px; display: flex; flex-direction: column; border: 1px solid transparent; transition: border-color .2s, transform .2s; }
@@ -107,6 +108,10 @@ p, a, strong, figcaption { overflow-wrap: anywhere; }
 .service-number { color: var(--color-muted); font-size: 12px; }
 .service-row h2 { font-size: 29px; }
 .service-row p { font-size: 16px; margin-bottom: 20px; }
+@media (min-width: 801px) {
+  .page-intro.services-intro > div { grid-template-columns: 55px 1fr 1.15fr; gap: 35px; }
+  .services-intro h1 { grid-column: span 2; }
+}
 .service-note { display: grid; grid-template-columns: 1fr 1fr; gap: 70px; align-items: center; margin-bottom: 90px; background: var(--color-tint); border-radius: var(--radius); overflow: hidden; }
 .service-note .photo { border-radius: 0; height: 350px; }
 .service-note > div { padding: 35px 50px 35px 0; }

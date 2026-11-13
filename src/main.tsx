@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { blogPath, blogSlugFromPath, type BlogPost } from './blog'
 import { App } from './App'
+import { SiteNavigation } from './SiteNavigation'
 import { demoContent } from './demo-content'
 import { normalizePage, pageFromPath, pages, type PageId, type SiteContent } from './content'
 import './styles.css'
@@ -58,10 +59,7 @@ if (window.location.pathname.startsWith('/preview')) {
   createRoot(root).render(<Preview />)
 } else {
   const content = window.__NEUROZONE__ ?? demoContent
-  const path = window.location.pathname
-  const post = content.posts?.find(item => item.slug.current === blogSlugFromPath(path))
-  const page = path.replace(/\/?$/, '/') === blogPath || post ? 'blog' : pageFromPath(path)
-  const app = <App content={content} page={page} post={post} />
+  const app = <SiteNavigation content={content} />
   if (window.__NEUROZONE__) hydrateRoot(root, app)
   else createRoot(root).render(app)
 }
