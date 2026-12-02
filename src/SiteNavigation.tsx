@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { App } from './App'
 import { blogPath, blogSlugFromPath } from './blog'
-import { pageFromPath, type SiteContent } from './content'
+import { impressum, pageFromPath, type SiteContent } from './content'
+import { structuredData } from './seo'
 
 export function SiteNavigation({ content }: { content: SiteContent }) {
   const [url, setUrl] = useState(() => new URL(window.location.href))
@@ -52,12 +53,14 @@ export function SiteNavigation({ content }: { content: SiteContent }) {
   useLayoutEffect(() => {
     const metadata = page === 'blog'
       ? { title: post ? `${post.title} | Neurozone` : 'Blog | Neurozone', description: post?.excerpt || 'Tekstovi o fizioterapiji, pokretu i zdravlju.' }
-      : page ? content[page] : { title: 'Stranica nije pronađena | Neurozone', description: '' }
+      : page === 'impressum' ? impressum : page ? content[page] : { title: 'Stranica nije pronađena — Neurozone', description: '' }
     document.title = metadata.title
+    const schema = document.querySelector('script[data-structured-data]')
+    if (schema) schema.textContent = JSON.stringify(structuredData(page === 'about'))
     document.querySelector('meta[name="description"]')?.setAttribute('content', metadata.description)
     const canonical = `${canonicalOrigin.current}${url.pathname.replace(/\/?$/, '/')}`
     document.querySelector('link[rel="canonical"]')?.setAttribute('href', canonical)
-    for (const [name, value] of Object.entries({ title: metadata.title, description: metadata.description, url: canonical, type: post ? 'article' : 'website' })) {
+    for (const [name, value] of Object.entries({ title: metadata.title, description: metadata.description, url: canonical, type: 'website' })) {
       document.querySelector(`meta[property="og:${name}"]`)?.setAttribute('content', value)
     }
     const destination = pending.current

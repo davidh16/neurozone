@@ -4,7 +4,7 @@ import { blogPath, blogSlugFromPath, type BlogPost } from './blog'
 import { App } from './App'
 import { SiteNavigation } from './SiteNavigation'
 import { demoContent } from './demo-content'
-import { normalizePage, pageFromPath, pages, type PageId, type SiteContent } from './content'
+import { normalizePage, pageFromPath, pages, type PublicPageId, type SiteContent } from './content'
 import './styles.css'
 
 declare global { interface Window { __NEUROZONE__?: SiteContent } }
@@ -14,7 +14,7 @@ function Preview() {
   const initialScrollDone = useRef(false)
   const requestedPage = new URLSearchParams(window.location.search).get('page')
   const [post, setPost] = useState<BlogPost | undefined>()
-  const page: PageId | 'blog' = requestedPage === 'blog' ? 'blog' : pages.find(item => item.id === requestedPage)?.id ?? 'home'
+  const page: PublicPageId | 'blog' = requestedPage === 'impressum' ? 'impressum' : requestedPage === 'blog' ? 'blog' : pages.find(item => item.id === requestedPage)?.id ?? 'home'
   const studioOrigin = import.meta.env.VITE_STUDIO_ORIGIN || 'http://localhost:3333'
   useEffect(() => {
     if (!content || initialScrollDone.current) return

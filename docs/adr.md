@@ -1,0 +1,82 @@
+# Decision record
+
+Earlier decisions remain in `docs/adr/`.
+
+## ADR-004: Preserve page text during SEO heading changes
+
+- Date: 2026-12-02
+- Status: accepted
+- Scope: `src/content.ts`, `src/App.tsx`, `studio/schema.ts`.
+- Decision: Sanity stores an optional `subheading` for About and Contact.
+- Why: The SEO instructions require new H1 headings while preserving the previous headings and existing text.
+- Effect: About renders the subheading as H2. Contact renders it as an introductory paragraph. Existing fields remain unchanged.
+
+Search titles, descriptions, and page text remain in Sanity, as required by the SEO instructions.
+
+## ADR-005: Generate SEO data and Impressum with public HTML
+
+- Date: 2026-12-02
+- Status: accepted
+- Scope: `scripts/content.ts`, `scripts/prerender.tsx`, `src/seo.ts`, `src/content.ts`, `src/SiteNavigation.tsx`.
+- Decision: Generate structured data and metadata during the build. Add Impressum as a static public route outside Sanity's page documents.
+- Why: The SEO instructions require metadata before JavaScript runs. They also supply fixed Impressum text and exclude it from the menu.
+- Effect: The generated sitemap uses the public routes. Client navigation updates metadata and the About person entry.
+
+Omit schema properties marked `[UPISATI]` because their values have not been supplied.
+Omit `streetAddress` because the instructions require confirmation of the public Google profile address.
+Use the supplied business details and the existing logo path.
+
+Each page embeds the complete published content snapshot and shares the header and footer.
+Its modification date uses the latest Sanity update or website source change.
+Clean builds use the latest source commit date. Uncommitted source changes use the build date.
+Git must be available during the build to read these dates.
+
+## ADR-006: Request responsive image variants without changing image content
+
+- Date: 2026-12-02
+- Status: accepted
+- Scope: `src/content.ts`, `src/App.tsx`, `src/blog.ts`, `scripts/content.ts`, `public/images/`.
+- Decision: Use Sanity image dimensions and format parameters. Supply local WebP variants at 480, 800, 1200, and 1800 pixels where available.
+- Why: The SEO instructions require image dimensions, responsive formats, and priority loading for the first large photograph.
+- Effect: The first large photograph loads eagerly. Later photographs load lazily. Existing crops, captions, and alt text remain.
+
+Widths cover mobile and desktop image slots without enlarging local originals.
+The 1800-pixel variant applies only to the 1800-pixel hero original.
+Sanity variants stop at the original width or 1800 pixels.
+Local dimensions come from the existing image files.
+Missing or inaccurate alt text must be corrected in Sanity's `photo.alt` field.
+
+## ADR-007: Restore saved analytics consent before Tag Manager
+
+- Date: 2026-12-02
+- Status: accepted
+- Scope: `index.html`, `src/CookieConsent.tsx`, `src/App.tsx`, `scripts/prerender.tsx`, `src/styles.css`.
+- Decision: Deny all supplied consent categories by default. Restore the saved analytics choice before loading the supplied Tag Manager container.
+- Why: The SEO instructions require opt-in analytics, remembered choices, and controls for withdrawing consent.
+- Effect: Local storage holds `neurozone.analytics-consent` as `granted` or `denied`. Footer settings reopen equally prominent accept and reject controls.
+
+The storage key identifies this website's analytics choice. Invalid or unavailable storage leaves default consent denied and shows the banner.
+The instructions specify no expiry for the saved choice.
+Container `GTM-WZMZQQDC` comes from the SEO instructions.
+Other consent categories remain denied after acceptance.
+
+Hash executable inline scripts during the build instead of permitting all inline scripts.
+Allow the supplied Google and existing Cloudflare script, image, and connection origins.
+Check the 2000-character header line limit required by Cloudflare Pages.
+Apply `X-Frame-Options: SAMEORIGIN` to public pages.
+Remove that header from `/preview/*` so the existing Sanity preview can remain embedded.
+The existing CSP ancestor restrictions continue to protect previews.
+
+Cloudflare documents header removal and line limits in its [Pages headers reference](https://developers.cloudflare.com/pages/configuration/headers/).
+
+## ADR-008: Keep direct contact available on every page
+
+- Date: 2026-12-02
+- Status: accepted
+- Scope: `src/App.tsx`, `src/ContactForm.tsx`, `src/styles.css`.
+- Decision: Add fixed phone and WhatsApp buttons using the supplied number. Use `bobath` and `pnf` for service query values.
+- Why: The SEO instructions require visible mobile contact buttons and stable service links without changing service text.
+- Effect: Contact prefill recognizes both identifiers and still accepts existing service names. The footer includes the supplied area and telephone line.
+
+The consent banner sits above mobile contact buttons so both controls remain reachable.
+Remove the supplied obsolete form notice. Keep the existing submission and preview restrictions.

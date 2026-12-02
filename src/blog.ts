@@ -4,6 +4,7 @@ import type { Photo } from './content'
 export type BlogPost = {
   _id: string
   _rev?: string
+  _updatedAt?: string
   _type: 'blogPost'
   title: string
   slug: { current: string }
@@ -14,7 +15,7 @@ export type BlogPost = {
 }
 
 export const blogPath = '/blog/'
-export const blogQuery = '*[_type == "blogPost"] | order(publishedAt desc){...,cover{...,asset->{url}},body[]{...,asset->{url}}}'
+export const blogQuery = '*[_type == "blogPost"] | order(publishedAt desc){...,cover{...,asset->{url,metadata{dimensions}}},body[]{...,asset->{url,metadata{dimensions}}}}'
 export const validBlogSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 export function blogSlugFromPath(path: string): string | undefined {

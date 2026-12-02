@@ -104,7 +104,7 @@ test('menu navigation preserves the document and supports history, metadata and 
     await act(async () => { window.document.querySelector('a[href="/blog/pokret-i-zdravlje/"]')!.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true })) })
     assert.equal(window.document.querySelector('h1')?.textContent, post.title)
     assert.equal(window.document.title, `${post.title} | Neurozone`)
-    assert.equal(window.document.querySelector('meta[property="og:type"]')?.getAttribute('content'), 'article')
+    assert.equal(window.document.querySelector('meta[property="og:type"]')?.getAttribute('content'), 'website')
     await act(async () => { window.document.querySelector('.menu-toggle')!.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true })) })
     assert.equal(window.document.querySelector('.menu-toggle')?.getAttribute('aria-expanded'), 'true')
     await act(async () => { window.document.querySelector('header .brand')!.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true })) })

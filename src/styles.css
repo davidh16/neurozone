@@ -280,3 +280,29 @@ p, a, strong, figcaption { overflow-wrap: anywhere; }
 .blog-article > .text-link { display: flex; width: fit-content; margin: auto; }
 @media (max-width: 900px) { .blog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .blog-grid { grid-template-columns: 1fr; gap: 38px; padding-bottom: 55px; } .blog-article { padding-block: 35px 55px; } }
+
+.impressum { padding-block: 55px 90px; max-width: 900px; }
+.impressum h1 { margin-bottom: 35px; }
+.impressum h2 { margin-block: 30px 15px; font-size: 28px; }
+.impressum ul { padding-left: 1.5em; }
+.impressum li { margin-block: 10px; }
+.impressum a { text-decoration: underline; }
+.footer-location { margin-block: 20px; font-size: 14px; }
+.footer-bottom nav { flex-wrap: wrap; }
+.footer-bottom nav button { padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; min-height: 44px; }
+.quick-contact { position: fixed; right: 20px; bottom: 20px; z-index: 30; display: flex; gap: 10px; }
+.quick-contact .button { gap: 10px; box-shadow: 0 2px 12px #0002; }
+.cookie-banner { position: fixed; left: 20px; bottom: 20px; z-index: 40; width: min(620px, calc(100vw - 40px)); padding: 24px; border: 1px solid var(--color-border); border-radius: 20px; background: var(--color-background); box-shadow: 0 4px 30px #0003; max-height: calc(100dvh - 40px); overflow-y: auto; }
+.cookie-banner p { margin: 0 0 20px; font-size: 15px; }
+.cookie-banner a { text-decoration: underline; }
+.cookie-actions { display: flex; gap: 15px; }
+.cookie-actions .button { flex: 1; }
+@media (max-width: 1000px) {
+  .cookie-banner { bottom: calc(90px + env(safe-area-inset-bottom)); max-height: calc(100dvh - 110px - env(safe-area-inset-bottom)); }
+}
+@media (max-width: 700px) {
+  body { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
+  .quick-contact { left: 0; right: 0; bottom: 0; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); background: var(--color-background); border-top: 1px solid var(--color-border); }
+  .quick-contact .button { flex: 1; padding-inline: 15px; }
+  .impressum { padding-block: 40px 55px; }
+}

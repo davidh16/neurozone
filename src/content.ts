@@ -1,12 +1,13 @@
 import type { BlogPost } from './blog'
 
 export type PageId = 'home' | 'about' | 'services' | 'contact'
+export type PublicPageId = PageId | 'impressum'
 
 export type Photo = {
   src?: string
   alt: string
   caption?: string
-  asset?: { _ref?: string; url?: string }
+  asset?: { _ref?: string; url?: string; metadata?: { dimensions?: { width: number; height: number } } }
   hotspot?: { x: number; y: number }
 }
 
@@ -18,6 +19,7 @@ export type PageContent = {
   description: string
   eyebrow: string
   heading: string
+  subheading?: string
   intro: string
   body: string
   sectionHeading: string
@@ -46,18 +48,47 @@ export const pages: { id: PageId; path: string; label: string }[] = [
   { id: 'contact', path: '/kontakt/', label: 'Kontakt' },
 ]
 
-export function pageFromPath(path: string): PageId | undefined {
+export const impressum = {
+  id: 'impressum' as const,
+  path: '/impressum/',
+  title: 'Impressum | Neurozone',
+  description: 'Podaci o pružatelju usluga Neurozone: naziv, sjedište, kontakt i upis u registar.',
+}
+
+export function pageFromPath(path: string): PublicPageId | undefined {
   const normalized = path.endsWith('/') ? path : `${path}/`
+  if (normalized === impressum.path) return impressum.id
   return pages.find(page => page.path === normalized)?.id
 }
 
-export function imageUrl(photo: Photo, projectId = '', dataset = 'production'): string {
+export const localPhotoDimensions: Record<string, { width: number; height: number }> = {
+  '/images/therapy-hero.jpg': { width: 1800, height: 1200 },
+  '/images/hand-therapy.jpg': { width: 1200, height: 2131 },
+  '/images/therapy-detail.jpg': { width: 1200, height: 2131 },
+}
+
+export function imageUrl(photo: Photo, projectId = '', dataset = 'production', width = 1800): string {
   if (photo.asset?._ref && projectId) {
     const match = /^image-([a-f0-9]+)-(\d+x\d+)-(\w+)$/.exec(photo.asset._ref)
-    if (match) return `https://cdn.sanity.io/images/${projectId}/${dataset}/${match[1]}-${match[2]}.${match[3]}?w=1800&auto=format&q=85`
+    if (match) return `https://cdn.sanity.io/images/${projectId}/${dataset}/${match[1]}-${match[2]}.${match[3]}?w=${width}&auto=format&fit=max`
   }
   const candidate = photo.asset?.url || photo.src || ''
-  return candidate.startsWith('/images/') || candidate.startsWith('https://cdn.sanity.io/images/') ? candidate : ''
+  if (candidate.startsWith('https://cdn.sanity.io/images/')) {
+    const url = new URL(candidate)
+    url.searchParams.set('w', String(width))
+    url.searchParams.set('auto', 'format')
+    url.searchParams.set('fit', 'max')
+    return url.href
+  }
+  if (localPhotoDimensions[candidate]) return candidate.replace(/\.jpg$/, `-${Math.min(width, localPhotoDimensions[candidate].width)}.webp`)
+  return candidate.startsWith('/images/') ? candidate : ''
+}
+
+export function imageDimensions(photo: Photo): { width: number; height: number } | undefined {
+  const dimensions = photo.asset?.metadata?.dimensions || localPhotoDimensions[photo.src || '']
+  if (dimensions) return dimensions
+  const match = /-(\d+)x(\d+)(?:-|\.)/.exec(photo.asset?._ref || photo.asset?.url || '')
+  return match ? { width: Number(match[1]), height: Number(match[2]) } : undefined
 }
 
 export function safeLink(value: string | undefined): string | undefined {
@@ -82,7 +113,7 @@ export function normalizePage(value: unknown, fallback: PageContent): PageConten
   if (!value || typeof value !== 'object') return fallback
   const record = value as Record<string, unknown>
   const result = { ...fallback }
-  for (const key of ['title', 'description', 'eyebrow', 'heading', 'intro', 'body', 'sectionHeading', 'ctaHeading', 'servicesHeading', 'footerText', 'email', 'phone', 'whatsapp', 'address', 'hours', 'instagram', 'facebook', 'privacy'] as const) {
+  for (const key of ['title', 'description', 'eyebrow', 'heading', 'subheading', 'intro', 'body', 'sectionHeading', 'ctaHeading', 'servicesHeading', 'footerText', 'email', 'phone', 'whatsapp', 'address', 'hours', 'instagram', 'facebook', 'privacy'] as const) {
     result[key] = typeof record[key] === 'string' ? record[key] : ''
   }
   if (typeof record.isPlaceholder === 'boolean') result.isPlaceholder = record.isPlaceholder

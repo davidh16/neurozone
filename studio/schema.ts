@@ -13,6 +13,7 @@ export const schemaTypes = pages.map(page => defineType({
   fields: [
     defineField({ name: 'eyebrow', title: 'Mala oznaka iznad naslova', type: 'string', group: 'content' }),
     text('heading', 'Glavni naslov', 2),
+    ...(['about', 'contact'].includes(page.id) ? [defineField({ name: 'subheading', title: 'Tekst ispod glavnog naslova', type: 'text', rows: 2, group: 'content', description: page.id === 'about' ? 'Prikazuje se kao podnaslov H2.' : 'Prikazuje se kao uvodna rečenica.' })] : []),
     text('intro', 'Uvodni tekst'),
     text('sectionHeading', page.id === 'contact' ? 'Naslov obrasca' : 'Naslov dodatnog odjeljka', 2),
     text('body', page.id === 'contact' ? 'Tekst iznad obrasca' : 'Dodatni tekst', 6),

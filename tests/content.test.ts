@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { imageUrl, normalizePage, pageFromPath, phoneLink, safeLink, whatsappLink } from '../src/content'
 import { demoContent } from '../src/demo-content'
 
-test('maps only the four Croatian routes', () => {
+test('maps the managed Croatian routes', () => {
   assert.equal(pageFromPath('/'), 'home')
   assert.equal(pageFromPath('/o-meni'), 'about')
   assert.equal(pageFromPath('/usluge/'), 'services')

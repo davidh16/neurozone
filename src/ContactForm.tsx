@@ -25,7 +25,8 @@ export function ContactForm({ preview, placeholder }: { preview: boolean; placeh
   useEffect(() => {
     setSiteKey(import.meta.env?.VITE_TURNSTILE_SITE_KEY)
     const service = new URLSearchParams(window.location.search).get('usluga')
-    if (service) setSubject(`Zanima me usluga: ${service.slice(0, 200)}.\n\n`)
+    const serviceTitle = service === 'bobath' ? 'Bobath koncept' : service === 'pnf' ? 'PNF' : service
+    if (serviceTitle) setSubject(`Zanima me usluga: ${serviceTitle.slice(0, 200)}.\n\n`)
   }, [])
 
   useEffect(() => {
@@ -95,7 +96,7 @@ export function ContactForm({ preview, placeholder }: { preview: boolean; placeh
     <label>Poruka *<textarea name="message" required minLength={10} maxLength={4000} value={subject} onChange={event => setSubject(event.target.value)} placeholder="Kako vam možemo pomoći?" /></label>
     <div className="form-honeypot" aria-hidden="true"><label>Web-stranica<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
     <p className="form-consent">Kontakt podatke koristimo za odgovor na vaš upit. Molimo ne šaljite medicinsku dokumentaciju ni osjetljive zdravstvene podatke. <a href="#privatnost" onClick={() => document.querySelector<HTMLDetailsElement>('#privatnost details')?.setAttribute('open', '')}>Više o privatnosti.</a></p>
-    {!enabled && <p className="form-disabled-note">{preview ? 'Ovo je pretpregled. Slanje poruka ovdje nije uključeno.' : 'Obrazac je u pripremi. Za kontakt koristite objavljenu e-poštu.'}</p>}
+    {preview && <p className="form-disabled-note">Ovo je pretpregled. Slanje poruka ovdje nije uključeno.</p>}
     {enabled && <div ref={captchaElement} />}
     <button className="button" type="submit" disabled={!enabled || !token || status === 'sending'}>{status === 'sending' ? 'Šaljem…' : 'Pošalji poruku'}<ArrowUpRight size={18} /></button>
     <div role="status" aria-live="polite" className={`form-status ${status === 'error' ? 'error' : ''}`}>{status === 'success' && <CheckCircle2 size={18} />} {message}</div>
