@@ -6,7 +6,7 @@ import { loadEnv } from 'vite'
 import { blogPath } from '../src/blog'
 import { App } from '../src/App'
 import { impressum, pages, type SiteContent } from '../src/content'
-import { structuredData } from '../src/seo'
+import { sharingImage, structuredData } from '../src/seo'
 
 const env = { ...loadEnv('', process.cwd(), ''), ...process.env }
 const siteUrl = new URL(env.SITE_URL || 'https://neurozone.hr').origin
@@ -22,6 +22,11 @@ const uncommittedCode = execFileSync('git', ['status', '--porcelain', '--', ...c
 const committedCodeDate = execFileSync('git', ['log', '-1', '--format=%cI', '--', ...codePaths], { encoding: 'utf8' }).trim()
 const codeModifiedAt = new Date(uncommittedCode ? Date.now() : committedCodeDate).toISOString()
 const scriptHashes = new Set<string>()
+const sharingImageMetadata = [
+  `<meta property="og:image" content="${sharingImage.url}">`,
+  `<meta property="og:image:width" content="${sharingImage.width}">`,
+  `<meta property="og:image:height" content="${sharingImage.height}">`,
+].join('')
 const routes = [
   ...pages.map(page => ({ ...page, document: content[page.id], post: undefined })),
   { ...impressum, document: impressum, post: undefined },
@@ -33,7 +38,7 @@ for (const page of routes) {
   const document = page.document
   const canonical = `${siteUrl}${page.path}`
   const schema = JSON.stringify(structuredData(page.id === 'about')).replaceAll('<', '\\u003c')
-  const metadata = `<meta name="description" content="${escape(document.description)}"><link rel="canonical" href="${canonical}"><meta property="og:type" content="website"><meta property="og:locale" content="hr_HR"><meta property="og:title" content="${escape(document.title)}"><meta property="og:description" content="${escape(document.description)}"><meta property="og:url" content="${canonical}"><script type="application/ld+json" data-structured-data>${schema}</script>${placeholder ? '<meta name="robots" content="noindex,nofollow">' : ''}`
+  const metadata = `<meta name="description" content="${escape(document.description)}"><link rel="canonical" href="${canonical}"><meta property="og:type" content="website"><meta property="og:locale" content="hr_HR"><meta property="og:title" content="${escape(document.title)}"><meta property="og:description" content="${escape(document.description)}"><meta property="og:url" content="${canonical}">${sharingImageMetadata}<script type="application/ld+json" data-structured-data>${schema}</script>${placeholder ? '<meta name="robots" content="noindex,nofollow">' : ''}`
   const html = template.replace(/<title>.*?<\/title>/, `<title>${escape(document.title)}</title>`).replace('<!--page-meta-->', metadata).replace('<!--page-html-->', renderToString(<App content={content} page={page.id} post={page.post} />)).replace('<!--page-data-->', `<script>window.__NEUROZONE__=${serialized}</script>`)
   const directory = `dist${page.path}`
   await mkdir(directory, { recursive: true })
