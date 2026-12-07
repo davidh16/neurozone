@@ -242,4 +242,6 @@ test('landing pages ship with the supplied text, linked breadcrumbs, and matchin
   assert.ok(services.querySelector('a[href="/kontakt/?usluga=neuroloska#obrazac"]'))
   assert.ok(home.querySelector('.service-card[href="/neuroloska-rehabilitacija-u-kuci/"]'))
   assert.equal(home.querySelector('.service-card a'), null)
+  assert.deepEqual(linkLabels(home, '.text-link .text-link-label'), ['Više o Zvonimiru', 'Sve usluge'])
+  assert.equal(services.querySelectorAll('.text-link .text-link-label').length, 6)
 })
