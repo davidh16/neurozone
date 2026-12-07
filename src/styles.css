@@ -2,7 +2,7 @@
 
 * { box-sizing: border-box; }
 section > *, .page-intro > div > *, .contact-layout > *, .service-row > *, .story-section > * { min-width: 0; }
-.eyebrow, .footer-top p { overflow-wrap: anywhere; }
+.eyebrow { overflow-wrap: anywhere; }
 html { scroll-behavior: smooth; scroll-padding-top: 7rem; }
 body { margin: 0; background: var(--color-background); color: var(--color-text); font-family: var(--font-body); font-size: 17px; line-height: 1.75; -webkit-font-smoothing: antialiased; }
 button, input, textarea { font: inherit; }
@@ -78,12 +78,7 @@ p, a, strong, figcaption { overflow-wrap: anywhere; }
 .contact-banner { padding-block: 75px; display: flex; justify-content: space-between; align-items: center; gap: 30px; }
 .contact-banner h2 { margin-top: 16px; }
 .contact-banner .button { flex-shrink: 0; }
-.site-footer { background: var(--color-primary); color: var(--color-on-primary); padding-block: 50px 24px; }
-.footer-top { display: flex; gap: 50px; align-items: center; padding-bottom: 45px; }
-.footer-top p { color: var(--color-on-primary); font-size: 13px; line-height: 1.7; margin-left: auto; }
-.socials { display: flex; gap: 12px; }
-.socials a { width: 42px; height: 42px; border: 1px solid #d9cce480; border-radius: 50%; display: grid; place-items: center; }
-.socials a svg { width: 17px; }
+.site-footer { background: var(--color-primary); color: var(--color-on-primary); padding-block: 50px max(24px, calc(var(--quick-contact-button-height) + var(--quick-contact-offset) + 20px)); }
 .footer-bottom { border-top: 1px solid #d9cce450; padding-top: 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; font-size: 10px; color: var(--color-on-primary); }
 .footer-bottom nav { display: flex; flex-wrap: wrap; gap: 25px; }
 .footer-bottom a { display: inline-flex; align-items: center; min-height: 32px; }
@@ -229,8 +224,6 @@ p, a, strong, figcaption { overflow-wrap: anywhere; }
   .section-heading { align-items: start; flex-direction: column; gap: 12px; margin-bottom: 25px; }
   .section-heading h2 { font-size: 34px; }
   .contact-banner { flex-direction: column; align-items: start; }
-  .footer-top { gap: 25px; flex-wrap: wrap; }
-  .footer-top p { margin-left: auto; font-size: 11px; }
   .footer-bottom { gap: 10px; }
   .footer-bottom nav { gap: 20px; }
   .footer-bottom > span:last-child { display: none; }
@@ -287,11 +280,11 @@ p, a, strong, figcaption { overflow-wrap: anywhere; }
 .impressum ul { padding-left: 1.5em; }
 .impressum li { margin-block: 10px; }
 .impressum a { text-decoration: underline; }
-.footer-location { margin-block: 20px; font-size: 14px; }
 .footer-bottom nav { flex-wrap: wrap; }
 .footer-bottom nav button { padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; min-height: 44px; }
-.quick-contact { position: fixed; right: 20px; bottom: 20px; z-index: 30; display: flex; gap: 10px; }
-.quick-contact .button { gap: 10px; box-shadow: 0 2px 12px #0002; }
+:root { --quick-contact-button-height: 50px; --quick-contact-offset: 20px; }
+.quick-contact { position: fixed; right: 20px; bottom: var(--quick-contact-offset); z-index: 30; display: flex; gap: 10px; }
+.quick-contact .button { min-height: var(--quick-contact-button-height); gap: 10px; box-shadow: 0 2px 12px #0002; }
 .cookie-banner { position: fixed; left: 20px; bottom: 20px; z-index: 40; width: min(620px, calc(100vw - 40px)); padding: 24px; border: 1px solid var(--color-border); border-radius: 20px; background: var(--color-background); box-shadow: 0 4px 30px #0003; max-height: calc(100dvh - 40px); overflow-y: auto; }
 .cookie-banner p { margin: 0 0 20px; font-size: 15px; }
 .cookie-banner a { text-decoration: underline; }
@@ -302,6 +295,7 @@ p, a, strong, figcaption { overflow-wrap: anywhere; }
 }
 @media (max-width: 700px) {
   body { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
+  .site-footer { padding-bottom: 24px; }
   .quick-contact { left: 0; right: 0; bottom: 0; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); background: var(--color-background); border-top: 1px solid var(--color-border); }
   .quick-contact .button { flex: 1; padding-inline: 15px; }
   .impressum { padding-block: 40px 55px; }
@@ -315,11 +309,24 @@ p, a, strong, figcaption { overflow-wrap: anywhere; }
 .nav-submenu { position: absolute; z-index: 1; inset: 100% auto auto 0; min-width: max-content; margin: 0; padding: 8px; list-style: none; background: var(--color-background); border: 1px solid var(--color-border); border-radius: 12px; box-shadow: 0 15px 25px #54016814; }
 .nav-submenu a { display: flex; align-items: center; min-height: 44px; padding: 6px 12px; border-radius: 6px; font-size: 15px; }
 .nav-submenu a:hover, .nav-submenu a:focus-visible { background: #5401680a; }
-.footer-groups:not(:empty) { display: flex; flex-wrap: wrap; gap: 24px 60px; padding-block: 12px 25px; }
+.footer-groups { display: grid; gap: 24px; align-items: start; padding-bottom: 25px; }
+.footer-groups > .brand { max-width: 100%; padding: 0; }
 .footer-groups p { font-weight: 700; }
 .footer-groups ul { list-style: none; margin: 8px 0 0; padding: 0; }
-.footer-groups a { display: inline-block; padding-block: 5px; }
+.footer-groups li a { display: inline-block; padding-block: 5px; }
 .footer-groups a:hover { text-decoration: underline; }
+.footer-contact li + li { padding-block: 5px; overflow-wrap: anywhere; }
+.footer-contact .socials { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+.footer-contact .socials a { width: 42px; height: 42px; border: 1px solid #d9cce480; border-radius: 50%; display: grid; place-items: center; }
+.footer-contact .socials svg { width: 17px; }
+@media (min-width: 640px) {
+  .footer-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .footer-groups > .brand { grid-column: 1 / -1; }
+}
+@media (min-width: 1024px) {
+  .footer-groups { grid-template-columns: minmax(0, .9fr) minmax(0, 1.25fr) repeat(3, minmax(0, 1fr)); }
+  .footer-groups > .brand { grid-column: auto; }
+}
 
 .landing-page { padding-block: 35px 75px; }
 .breadcrumbs ol { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3em 0; list-style: none; margin: 0; padding: 0; font-size: .9rem; }

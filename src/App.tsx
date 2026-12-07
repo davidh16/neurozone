@@ -41,9 +41,9 @@ function ContactLink({ href, children, className = '' }: { href?: string; childr
 const serviceLinks = ['/pnf-terapija/', '/bobath-terapija/', '/neuroloska-rehabilitacija-u-kuci/']
 const coverageLinks = ['/fizioterapija-u-kuci-osijek/', '/fizioterapija-u-kuci-djakovo/']
 const footerGroups = [
-  { label: 'Usluge', paths: [serviceLinks[0], '/rehabilitacija-nakon-mozdanog-udara/', '/rehabilitacija-nakon-ozljede-mozga/', ...serviceLinks.slice(1)] },
+  { label: 'Usluge', paths: [...serviceLinks, '/rehabilitacija-nakon-ozljede-mozga/', '/rehabilitacija-nakon-mozdanog-udara/'] },
   { label: 'Gdje dolazim', paths: coverageLinks },
-  { label: 'Korisno', paths: ['/fizioterapija-u-kuci-hzzo-ili-privatno/', '/cesta-pitanja/'] },
+  { label: 'Korisno', paths: ['/cesta-pitanja/', '/fizioterapija-u-kuci-hzzo-ili-privatno/'] },
 ]
 
 function availableLandingLinks(paths: string[], content: SiteContent) {
@@ -151,18 +151,28 @@ function Header({ current, content, showBlog }: { current?: PublicPageId | 'blog
 
 function Footer({ content, showBlog }: { content: SiteContent; showBlog: boolean }) {
   const contact = content.contact
+  const instagram = safeLink(contact.instagram)
+  const facebook = safeLink(contact.facebook)
   return <footer className="site-footer"><div className="shell">
-    <div className="footer-top"><Brand light /><p>{contact.footerText}</p><div className="socials">
-      {safeLink(contact.instagram) && <a href={safeLink(contact.instagram)} target="_blank" rel="noreferrer" aria-label="Instagram"><Instagram /></a>}
-      {safeLink(contact.facebook) && <a href={safeLink(contact.facebook)} target="_blank" rel="noreferrer" aria-label="Facebook"><Facebook /></a>}
-    </div></div>
-    <p className="footer-location">Đakovo, Osijek i okolica · 095 593 1871</p>
-    <div className="footer-groups">{footerGroups.map(group => {
+    <div className="footer-groups"><Brand light />{footerGroups.map(group => {
       const links = availableLandingLinks(group.paths, content)
       return links.length ? <nav key={group.label} aria-label={group.label}><p>{group.label}</p><ul>
         {links.map(route => <li key={route.id}><a href={route.path}>{route.label}</a></li>)}
       </ul></nav> : null
-    })}</div>
+    })}
+      <div className="footer-contact">
+        <p>Kontakt</p>
+        <ul>
+          <li><a href="tel:+385955931871">095 593 1871</a></li>
+          <li>Đakovo, Osijek i okolica</li>
+          {contact.footerText && <li>{contact.footerText}</li>}
+        </ul>
+        {(instagram || facebook) && <div className="socials">
+          {instagram && <a href={instagram} target="_blank" rel="noreferrer" aria-label="Instagram"><Instagram /></a>}
+          {facebook && <a href={facebook} target="_blank" rel="noreferrer" aria-label="Facebook"><Facebook /></a>}
+        </div>}
+      </div>
+    </div>
     <div className="footer-bottom"><span>© {new Date().getFullYear()} Neurozone</span><nav aria-label="Navigacija u podnožju">{pages.slice(1).map(page => <a key={page.id} href={page.path}>{page.label}</a>)}{showBlog && <a href="/blog/">Blog</a>}<a href="/kontakt/#privatnost">Privatnost</a><a href="/impressum/">Impressum</a><button type="button" onClick={event => event.currentTarget.dispatchEvent(new window.Event('neurozone:cookie-settings', { bubbles: true }))}>Postavke kolačića</button></nav></div>
   </div></footer>
 }

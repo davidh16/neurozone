@@ -120,7 +120,10 @@ test('built pages include SEO data, consent scripts, responsive images, and work
     assert.ok(document.querySelector('.quick-contact a[href="tel:+385955931871"]'))
     assert.ok(document.querySelector('.quick-contact a[href="https://wa.me/385955931871"]'))
     assert.ok(document.querySelector('footer a[href="/impressum/"]'))
-    assert.match(document.querySelector('footer')!.textContent!, /Đakovo, Osijek i okolica · 095 593 1871/)
+    const footerContact = document.querySelector('.footer-contact')!
+    assert.equal(footerContact.querySelector('a[href="tel:+385955931871"]')?.textContent, '095 593 1871')
+    assert.deepEqual([...footerContact.querySelectorAll('li')].map(item => item.textContent?.trim()),
+      ['095 593 1871', 'Đakovo, Osijek i okolica', ...(content.contact.footerText ? [content.contact.footerText.trim()] : [])])
   }
 
   const services = new JSDOM(await readFile('dist/usluge/index.html', 'utf8')).window.document
@@ -234,6 +237,11 @@ test('landing pages ship with the supplied text, linked breadcrumbs, and matchin
   assert.deepEqual(linkLabels(home, '#nav-services[hidden] a'), ['PNF terapija', 'Bobath terapija', 'Neurološka rehabilitacija u kući'])
   assert.equal(home.querySelector('header .nav-group > a[href="/usluge/"]')?.textContent, 'Usluge')
   assert.deepEqual(linkLabels(home, '#nav-coverage[hidden] a'), ['Fizioterapija u kući Osijek', 'Fizioterapija u kući Đakovo'])
+  assert.deepEqual(linkLabels(home, '.footer-groups nav[aria-label="Usluge"] a'),
+    ['PNF terapija', 'Bobath terapija', 'Neurološka rehabilitacija u kući', 'Rehabilitacija nakon ozljede mozga', 'Rehabilitacija nakon moždanog udara'])
+  assert.deepEqual(linkLabels(home, '.footer-groups nav[aria-label="Gdje dolazim"] a'), linkLabels(home, '#nav-coverage a'))
+  assert.deepEqual(linkLabels(home, '.footer-groups nav[aria-label="Korisno"] a'), ['Česta pitanja', 'Fizioterapija u kući: HZZO ili privatno'])
+  assert.equal(home.querySelector('.footer-groups h1, .footer-groups h2, .footer-groups h3, .socials:empty'), null)
   const contact = new JSDOM(await readFile('dist/kontakt/index.html', 'utf8')).window.document
   assert.ok(contact.querySelector('.contact-details + .coverage-section + #obrazac'))
   assert.equal(contact.querySelector('.coverage-section a[href="/kontakt/"]'), null)
