@@ -103,3 +103,24 @@ Keep the original plain text for documents that predate the rich text fields.
 - Effect: A published build requires all nine Sanity documents. The author byline and page metadata use the same content date.
 
 Use `usluga=neuroloska` to fill the contact message for neurological rehabilitation.
+
+## ADR-011: Use native controls for the third SEO round
+
+- Date: 2026-12-07
+- Status: accepted
+- Scope: `src/App.tsx`, `src/LandingPage.tsx`, `src/landing-pages.ts`, `src/styles.css`.
+- Decision: Keep button state in the header. Enable pointer hover on desktop with a fine pointer.
+- Decision: Use native details for questions. Enable them in the route definition for Česta pitanja.
+- Decision: Put one link in each service card heading. Extend its click area over the card.
+- Why: The controls must work with a mouse, keyboard, and touch. The build must include every answer and link.
+- Effect: The footer uses one column on mobile, two on tablets, and five on desktop.
+
+## ADR-012: Split About paragraphs and keep the release sitemap
+
+- Date: 2026-12-07
+- Status: accepted
+- Scope: `scripts/update-about-paragraphs.ts`, `scripts/split-about-paragraphs.ts`, `scripts/prerender.tsx`, `scripts/sitemap-release.json`.
+- Decision: Back up the published About document and any draft before applying the paragraph split.
+- Decision: Keep the live sitemap date for the approved release content and source commit.
+- Why: The release changes layout and paragraph breaks. The brief requires the sitemap to stay identical.
+- Effect: Later source commits or different content restore the normal date calculation.

@@ -8,6 +8,8 @@ import { App } from '../src/App'
 import { impressum, pages, type SiteContent } from '../src/content'
 import { landingRoutes } from '../src/landing-pages'
 import { sharingImage, structuredData } from '../src/seo'
+import { sitemapContentVersion } from './sitemap-version'
+import sitemapRelease from './sitemap-release.json'
 
 const env = { ...loadEnv('', process.cwd(), ''), ...process.env }
 const siteUrl = new URL(env.SITE_URL || 'https://neurozone.hr').origin
@@ -20,7 +22,7 @@ const serialized = JSON.stringify(content).replaceAll('<', '\\u003c').replaceAll
 const placeholder = env.PREVIEW_SEO_ROUND_TWO === 'true' || pages.some(page => content[page.id].isPlaceholder !== false)
 const codePaths = ['src', 'scripts', 'public', 'index.html']
 const uncommittedCode = execFileSync('git', ['status', '--porcelain', '--', ...codePaths], { encoding: 'utf8' }).trim()
-const committedCodeDate = execFileSync('git', ['log', '-1', '--format=%cI', '--', ...codePaths], { encoding: 'utf8' }).trim()
+const [codeCommit, committedCodeDate] = execFileSync('git', ['log', '-1', '--format=%H %cI', '--', ...codePaths], { encoding: 'utf8' }).trim().split(' ')
 const codeModifiedAt = new Date(uncommittedCode ? Date.now() : committedCodeDate).toISOString()
 const scriptHashes = new Set<string>()
 const sharingImageMetadata = [
@@ -60,7 +62,12 @@ await writeFile('dist/404.html', notFoundHtml)
 collectScriptHashes(notFoundHtml)
 await writeFile('dist/robots.txt', `User-agent: *\nDisallow: /preview/\nDisallow: /api/\nDisallow: /cdn-cgi/\n\nSitemap: ${siteUrl}/sitemap.xml\n`)
 const contentModifiedAt = Object.values(modifiedAtByDocument).filter(date => Number.isFinite(Date.parse(date)))
-const siteModifiedAt = [codeModifiedAt, ...contentModifiedAt].sort((firstDate, secondDate) => Date.parse(secondDate) - Date.parse(firstDate))[0]
+const sitemapReleaseCommit = execFileSync('git', ['log', '-1', '--format=%H', '--', 'scripts/sitemap-release.json'], { encoding: 'utf8' }).trim()
+const useReleaseDate = (sitemapReleaseCommit === codeCommit || (!sitemapReleaseCommit && !env.CF_PAGES))
+  && sitemapRelease.contentVersions.includes(sitemapContentVersion(revisions, content.about))
+const siteModifiedAt = useReleaseDate
+  ? sitemapRelease.lastModified
+  : [codeModifiedAt, ...contentModifiedAt].sort((firstDate, secondDate) => Date.parse(secondDate) - Date.parse(firstDate))[0]
 await writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${routes.map(page => `<url><loc>${escape(`${siteUrl}${page.path}`)}</loc><lastmod>${page.landing?.document.modifiedDate || siteModifiedAt}</lastmod></url>`).join('')}</urlset>`)
 const studioOrigin = env.VITE_STUDIO_ORIGIN || 'http://localhost:3333'
 
