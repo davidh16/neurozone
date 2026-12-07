@@ -9,7 +9,7 @@ export const landingRoutes = [
   { id: 'landing-bobath', path: '/bobath-terapija/', label: 'Bobath terapija', parent: '/usluge/', serviceName: 'Bobath terapija u kući', serviceType: 'Bobath terapija', inquiry: 'bobath' },
   { id: 'landing-pnf', path: '/pnf-terapija/', label: 'PNF terapija', parent: '/usluge/', serviceName: 'PNF terapija u kući', serviceType: 'PNF terapija', inquiry: 'pnf' },
   { id: 'landing-hzzo', path: '/fizioterapija-u-kuci-hzzo-ili-privatno/', label: 'Fizioterapija u kući: HZZO ili privatno' },
-  { id: 'landing-faq', path: '/cesta-pitanja/', label: 'Česta pitanja' },
+  { id: 'landing-faq', path: '/cesta-pitanja/', label: 'Česta pitanja', accordion: true },
 ] as const
 
 export type LandingRoute = typeof landingRoutes[number]

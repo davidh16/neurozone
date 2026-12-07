@@ -253,3 +253,17 @@ test('landing pages ship with the supplied text, linked breadcrumbs, and matchin
   assert.deepEqual(linkLabels(home, '.text-link .text-link-label'), ['Više o Zvonimiru', 'Sve usluge'])
   assert.equal(services.querySelectorAll('.text-link .text-link-label').length, 6)
 })
+
+test('the FAQ builds all fourteen questions and answers in closed details', async () => {
+  const faq = new JSDOM(await readFile('dist/cesta-pitanja/index.html', 'utf8')).window.document
+  const questions = [...faq.querySelectorAll('details.landing-question')]
+  assert.equal(questions.length, 14)
+  assert.equal(faq.querySelectorAll('.landing-copy h3').length, 14)
+  for (const question of questions) {
+    assert.ok(question.querySelector(':scope > summary > h3')?.textContent?.trim())
+    assert.ok(question.querySelector(':scope > .landing-answer > p')?.textContent?.trim())
+    assert.equal(question.hasAttribute('open'), false)
+  }
+  const otherPage = new JSDOM(await readFile('dist/fizioterapija-u-kuci-hzzo-ili-privatno/index.html', 'utf8')).window.document
+  assert.equal(otherPage.querySelector('details.landing-question'), null)
+})

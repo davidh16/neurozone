@@ -1,5 +1,5 @@
 import { PortableText, toPlainText, type PortableTextComponents } from '@portabletext/react'
-import { ArrowUpRight, MessageCircle, Phone } from 'lucide-react'
+import { ArrowUpRight, MessageCircle, Minus, Phone, Plus } from 'lucide-react'
 import { phoneLink, whatsappLink, type PageContent } from './content'
 import { contentDate, landingBreadcrumbs, type Coverage, type LandingPageContent, type LandingRoute, type LandingTable } from './landing-pages'
 
@@ -25,6 +25,36 @@ const richTextComponents: PortableTextComponents = {
 
 export function RichTextContent({ value }: { value: LandingPageContent['body'] }) {
   return <PortableText value={value} components={richTextComponents} />
+}
+
+function AccordionContent({ body }: { body: LandingPageContent['body'] }) {
+  type Block = LandingPageContent['body'][number]
+  const sections: { question?: Block; blocks: Block[] }[] = []
+  let section = { blocks: [] as Block[], question: undefined as Block | undefined }
+
+  for (const block of body) {
+    const style = 'style' in block ? block.style : undefined
+    if (style === 'h2' || style === 'h3') {
+      if (section.question || section.blocks.length) sections.push(section)
+      section = { blocks: [], question: style === 'h3' ? block : undefined }
+      if (style === 'h3') continue
+    }
+
+    section.blocks.push(block)
+  }
+
+  if (section.question || section.blocks.length) sections.push(section)
+  const questionComponents: PortableTextComponents = {
+    ...richTextComponents,
+    block: { h3: ({ children }) => <h3>{children}<Plus size={22} strokeWidth={1.2} aria-hidden="true" /><Minus size={22} strokeWidth={1.2} aria-hidden="true" /></h3> },
+  }
+
+  return <>{sections.map(({ question, blocks }) => question
+    ? <details className="landing-question" key={question._key}>
+        <summary><PortableText value={[question]} components={questionComponents} /></summary>
+        <div className="landing-answer"><RichTextContent value={blocks} /></div>
+      </details>
+    : <RichTextContent key={blocks[0]._key} value={blocks} />)}</>
 }
 
 export function CoverageSection({ coverage, onContact = false }: { coverage: Coverage; onContact?: boolean }) {
@@ -58,7 +88,7 @@ export function LandingPage({ route, page, contact }: { route: LandingRoute; pag
     <div className="landing-copy prose">
       <div className="lead"><RichTextContent value={page.intro} /></div>
       {page.summary?.length ? <aside className="landing-summary"><strong>Ukratko</strong><RichTextContent value={page.summary} /></aside> : null}
-      <RichTextContent value={page.body} />
+      {'accordion' in route && route.accordion ? <AccordionContent body={page.body} /> : <RichTextContent value={page.body} />}
       <div className="landing-author"><PortableText value={page.author} components={authorComponents} /></div>
       <aside className="landing-related"><strong>Povezano</strong><RichTextContent value={page.related} /></aside>
       <section className="landing-cta">
