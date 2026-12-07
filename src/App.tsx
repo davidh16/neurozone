@@ -189,7 +189,15 @@ function Home({ content }: { content: SiteContent }) {
       <div className="hero-visual"><PhotoBlock photo={home.photo} eager className="hero-photo" /><div className="image-tag"><span className="tag-icon"><MoveUpRight size={27} /></span><div>Neurozone<small>Fizioterapija</small></div></div></div>
     </section>
     <section id="upoznajte" className="about-section shell"><div className="about-visual"><PhotoBlock photo={content.about.photo} /><span className="image-index">01 — O MENI</span></div><div className="section-copy"><span className="eyebrow">OSOBA IZA NEUROZONE</span><h2><Heading text={home.sectionHeading} /></h2><Paragraphs text={home.body} /><a href="/o-meni/" className="text-link"><span className="text-link-label">Više o Zvonimiru</span> <ArrowUpRight size={20} /></a></div></section>
-    <section className="services-overview"><div className="shell"><div className="section-heading"><div><span className="eyebrow">USLUGE</span><h2><Heading text={home.servicesHeading || ''} /></h2>{home.servicesIntro && <RichTextContent value={home.servicesIntro} />}</div><a className="text-link" href="/usluge/"><span className="text-link-label">Sve usluge</span> <ArrowUpRight size={20} /></a></div><div className="service-cards">{content.services.services?.slice(0, 3).map((service, index) => <a href={service.pagePath || `/usluge/#${encodeURIComponent(service._key)}`} className="service-card" key={service._key}><span className="service-card-top"><span>0{index + 1}</span><Plus size={22} strokeWidth={1.2} /></span><h3>{service.title}</h3><p>{service.descriptionRich ? toPlainText(service.descriptionRich) : service.description}</p><span className="card-link">Saznajte više <ArrowUpRight size={19} /></span></a>)}</div></div></section>
+    <section className="services-overview"><div className="shell">
+      <div className="section-heading"><div><span className="eyebrow">USLUGE</span><h2><Heading text={home.servicesHeading || ''} /></h2>{home.servicesIntro && <RichTextContent value={home.servicesIntro} />}</div><a className="text-link" href="/usluge/"><span className="text-link-label">Sve usluge</span> <ArrowUpRight size={20} /></a></div>
+      <div className="service-cards">{content.services.services?.slice(0, 3).map((service, serviceIndex) => <article className="service-card" key={service._key}>
+        <span className="service-card-top"><span>0{serviceIndex + 1}</span><Plus size={22} strokeWidth={1.2} /></span>
+        <h3><a href={service.pagePath || `/usluge/#${encodeURIComponent(service._key)}`}>{service.title}</a></h3>
+        <p>{service.descriptionRich ? toPlainText(service.descriptionRich) : service.description}</p>
+        <span className="card-link">Saznajte više <ArrowUpRight size={19} /></span>
+      </article>)}</div>
+    </div></section>
     {content.contact.coverage && <CoverageSection coverage={content.contact.coverage} />}
     <Cta page={home} />
   </>

@@ -249,8 +249,10 @@ test('landing pages ship with the supplied text, linked breadcrumbs, and matchin
   const services = new JSDOM(await readFile('dist/usluge/index.html', 'utf8')).window.document
   assert.equal(services.title, 'Usluge fizioterapije u kući | Neurozone')
   assert.ok(services.querySelector('a[href="/kontakt/?usluga=neuroloska#obrazac"]'))
-  assert.ok(home.querySelector('.service-card[href="/neuroloska-rehabilitacija-u-kuci/"]'))
-  assert.equal(home.querySelector('.service-card a'), null)
+  assert.deepEqual(linkLabels(home, '.service-card a'), ['Neurološka rehabilitacija u kući', 'Bobath koncept', 'PNF'])
+  assert.deepEqual([...home.querySelectorAll('.service-card h3 > a')].map(link => link.getAttribute('href')),
+    ['/neuroloska-rehabilitacija-u-kuci/', '/bobath-terapija/', '/pnf-terapija/'])
+  assert.equal(home.querySelector('.service-card p a, .service-card a a, .service-card .card-link a'), null)
   assert.deepEqual(linkLabels(home, '.text-link .text-link-label'), ['Više o Zvonimiru', 'Sve usluge'])
   assert.equal(services.querySelectorAll('.text-link .text-link-label').length, 6)
 })
