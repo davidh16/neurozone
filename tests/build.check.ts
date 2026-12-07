@@ -8,6 +8,7 @@ import { JSDOM } from 'jsdom'
 import { createHash } from 'node:crypto'
 import { impressum } from '../src/content'
 import { landingRoutes, landingBreadcrumbs } from '../src/landing-pages'
+import { splitAboutParagraphs } from '../scripts/split-about-paragraphs'
 import source from '../scripts/seo-round-two.json'
 
 test('all public routes contain prerendered content and Croatian metadata', async () => {
@@ -266,4 +267,25 @@ test('the FAQ builds all fourteen questions and answers in closed details', asyn
   }
   const otherPage = new JSDOM(await readFile('dist/fizioterapija-u-kuci-hzzo-ili-privatno/index.html', 'utf8')).window.document
   assert.equal(otherPage.querySelector('details.landing-question'), null)
+})
+
+test('About renders the stored paragraphs and retains the rich-text links', async () => {
+  const { about } = JSON.parse(await readFile('src/generated/content.json', 'utf8')) as SiteContent
+  const document = new JSDOM(await readFile('dist/o-meni/index.html', 'utf8')).window.document
+  assert.deepEqual([...document.querySelectorAll('.about-intro p.lead')].map(paragraph => paragraph.textContent),
+    about.intro.split(/\n\s*\n/).filter(Boolean))
+  assert.equal(document.querySelectorAll('.story-section .prose > p').length, about.bodyRich?.length || about.body.split(/\n\s*\n/).filter(Boolean).length)
+  if (!about.bodyRich || !about.intro.includes('Za mnoge osobe, osobito one sa smanjenom pokretljivošću')) return
+
+  const split = splitAboutParagraphs(about)
+  const normalize = (value: string) => value.replace(/\s+/gu, ' ').trim()
+  assert.equal(normalize(split.intro), normalize(about.intro))
+  assert.equal(split.intro.split(/\n\s*\n/).length, 3)
+  assert.equal(split.bodyRich.length, 3)
+  assert.deepEqual(splitAboutParagraphs(split), split)
+  const toTextAndMarks = (paragraphs: typeof split.bodyRich) => paragraphs.flatMap(paragraph =>
+    paragraph.children.flatMap(span => Array.from(String(span.text)).filter(character => !/\s/u.test(character)).map(character => [character, span.marks])))
+  assert.deepEqual(toTextAndMarks(split.bodyRich), toTextAndMarks(about.bodyRich))
+  assert.deepEqual([...document.querySelectorAll('.story-section .prose a')].map(link => link.getAttribute('href')),
+    ['/neuroloska-rehabilitacija-u-kuci/', '/fizioterapija-u-kuci-djakovo/', '/bobath-terapija/', '/pnf-terapija/'])
 })

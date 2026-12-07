@@ -30,8 +30,8 @@ function Heading({ text }: { text: string }) {
   return <>{first}{rest.length > 0 && <><br /><span>{rest.join(' ')}</span></>}</>
 }
 
-function Paragraphs({ text }: { text: string }) {
-  return <>{text.split(/\n\s*\n/).filter(Boolean).map((paragraph, index) => <p key={index}>{paragraph}</p>)}</>
+function Paragraphs({ text, className }: { text: string; className?: string }) {
+  return <>{text.split(/\n\s*\n/).filter(Boolean).map((paragraph, paragraphIndex) => <p key={paragraphIndex} className={className}>{paragraph}</p>)}</>
 }
 
 function ContactLink({ href, children, className = '' }: { href?: string; children: React.ReactNode; className?: string }) {
@@ -196,7 +196,12 @@ function Home({ content }: { content: SiteContent }) {
 }
 
 function About({ page }: { page: PageContent }) {
-  return <><section className="interior-hero shell"><div><span className="eyebrow">{page.eyebrow}</span><h1><Heading text={page.heading} /></h1>{page.subheading && <h2>{page.subheading}</h2>}<p className="lead">{page.intro}</p><a className="button" href="/kontakt/">Javite se <ArrowUpRight size={20} /></a></div></section><section className="story-section shell" id="zvonimir"><PhotoBlock photo={page.photo} eager /><div><h2>{page.sectionHeading}</h2><div className="prose">{page.bodyRich ? <RichTextContent value={page.bodyRich} /> : <Paragraphs text={page.body} />}</div></div></section>{page.credentials && <section className="credentials shell prose"><RichTextContent value={page.credentials} /></section>}<Cta page={page} /></>
+  return <><section className="interior-hero about-intro shell"><div>
+      <span className="eyebrow">{page.eyebrow}</span><h1><Heading text={page.heading} /></h1>
+      {page.subheading && <h2>{page.subheading}</h2>}
+      <Paragraphs text={page.intro} className="lead" />
+      <a className="button" href="/kontakt/">Javite se <ArrowUpRight size={20} /></a>
+    </div></section><section className="story-section shell" id="zvonimir"><PhotoBlock photo={page.photo} eager /><div><h2>{page.sectionHeading}</h2><div className="prose">{page.bodyRich ? <RichTextContent value={page.bodyRich} /> : <Paragraphs text={page.body} />}</div></div></section>{page.credentials && <section className="credentials shell prose"><RichTextContent value={page.credentials} /></section>}<Cta page={page} /></>
 }
 
 function Services({ page }: { page: PageContent }) {
