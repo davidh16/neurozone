@@ -80,3 +80,15 @@ Cloudflare documents header removal and line limits in its [Pages headers refere
 
 The consent banner sits above mobile contact buttons so both controls remain reachable.
 Remove the supplied obsolete form notice. Keep the existing submission and preview restrictions.
+
+## ADR-009: Store the nine SEO pages in Sanity
+
+- Date: 2026-12-07
+- Status: accepted
+- Scope: `studio/`, `src/landing-pages.ts`, `scripts/seo-round-two.ts`, `scripts/import-seo-round-two.ts`.
+- Decision: Give each landing page a fixed URL and a fixed Sanity document ID. Store the copy as editable Portable Text.
+- Why: Editors must be able to update the copy. Existing links and page addresses must stay valid.
+- Effect: The import script converts the approved copy. It backs up the affected documents and checks revisions before it applies changes.
+
+Store the coverage block on Kontakt. Naslovna and the city service metadata use the same place names.
+Keep the original plain text for documents that predate the rich text fields.

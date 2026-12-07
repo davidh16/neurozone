@@ -1,4 +1,5 @@
 import type { BlogPost } from './blog'
+import type { Coverage, LandingPageContent, LandingPageId, RichText } from './landing-pages'
 
 export type PageId = 'home' | 'about' | 'services' | 'contact'
 export type PublicPageId = PageId | 'impressum'
@@ -11,7 +12,15 @@ export type Photo = {
   hotspot?: { x: number; y: number }
 }
 
-export type Service = { _key: string; title: string; description: string }
+export type Service = {
+  _key: string
+  _type?: 'service'
+  title: string
+  description: string
+  descriptionRich?: RichText
+  pagePath?: string
+  pageLinkLabel?: string
+}
 export type PageContent = {
   _id: string
   _type: string
@@ -23,6 +32,13 @@ export type PageContent = {
   intro: string
   body: string
   sectionHeading: string
+  introRich?: RichText
+  bodyRich?: RichText
+  credentials?: RichText
+  coverage?: Coverage
+  servicesIntro?: RichText
+  servicesNote?: RichText
+  ctaText?: string
   ctaHeading?: string
   servicesHeading?: string
   footerText?: string
@@ -39,7 +55,10 @@ export type PageContent = {
   isPlaceholder?: boolean
 }
 
-export type SiteContent = Record<PageId, PageContent> & { posts?: BlogPost[] }
+export type SiteContent = Record<PageId, PageContent> & {
+  posts?: BlogPost[]
+  landingPages?: Partial<Record<LandingPageId, LandingPageContent>>
+}
 
 export const pages: { id: PageId; path: string; label: string }[] = [
   { id: 'home', path: '/', label: 'Naslovna' },
@@ -113,9 +132,13 @@ export function normalizePage(value: unknown, fallback: PageContent): PageConten
   if (!value || typeof value !== 'object') return fallback
   const record = value as Record<string, unknown>
   const result = { ...fallback }
-  for (const key of ['title', 'description', 'eyebrow', 'heading', 'subheading', 'intro', 'body', 'sectionHeading', 'ctaHeading', 'servicesHeading', 'footerText', 'email', 'phone', 'whatsapp', 'address', 'hours', 'instagram', 'facebook', 'privacy'] as const) {
+  for (const key of ['title', 'description', 'eyebrow', 'heading', 'subheading', 'intro', 'body', 'sectionHeading', 'ctaHeading', 'ctaText', 'servicesHeading', 'footerText', 'email', 'phone', 'whatsapp', 'address', 'hours', 'instagram', 'facebook', 'privacy'] as const) {
     result[key] = typeof record[key] === 'string' ? record[key] : ''
   }
+  for (const fieldName of ['introRich', 'bodyRich', 'credentials', 'servicesIntro', 'servicesNote'] as const) {
+    if (Array.isArray(record[fieldName])) result[fieldName] = record[fieldName] as RichText
+  }
+  if (record.coverage && typeof record.coverage === 'object') result.coverage = record.coverage as Coverage
   if (typeof record.isPlaceholder === 'boolean') result.isPlaceholder = record.isPlaceholder
   result.photo = record.photo && typeof record.photo === 'object' ? { alt: '', ...record.photo as Partial<Photo> } : { alt: '' }
   result.services = []

@@ -18,7 +18,8 @@
     "studio:deploy": "SANITY_STUDIO_PREVIEW_URL=https://neurozone.hr sanity deploy studio-dist --url neurozone",
     "cms:seed": "node --import tsx scripts/seed.ts",
     "cms:seed:login": "sanity exec scripts/seed.ts --with-user-token -- --cli-login",
-    "cms:publication": "sanity exec scripts/configure-publication.ts --with-user-token --"
+    "cms:publication": "sanity exec scripts/configure-publication.ts --with-user-token --",
+    "cms:seo-round-two": "sanity exec scripts/import-seo-round-two.ts --with-user-token --"
   },
   "dependencies": {
     "@portabletext/react": "^8.0.1",
