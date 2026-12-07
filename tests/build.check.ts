@@ -229,8 +229,11 @@ test('landing pages ship with the supplied text, linked breadcrumbs, and matchin
   }
   assert.deepEqual([...gatheredPaths].sort(), expectedPaths.map(page => page.path).sort())
   assert.ok(home.querySelector('.coverage-section a[href="/fizioterapija-u-kuci-djakovo/"]'))
-  assert.ok(home.querySelector('#nav-services[hidden] a[href="/usluge/"]'))
-  assert.ok(home.querySelector('#nav-coverage[hidden] a[href="/fizioterapija-u-kuci-osijek/"]'))
+  const linkLabels = (document: Document, selector: string) =>
+    [...document.querySelectorAll(selector)].map(link => link.textContent?.trim())
+  assert.deepEqual(linkLabels(home, '#nav-services[hidden] a'), ['PNF terapija', 'Bobath terapija', 'Neurološka rehabilitacija u kući'])
+  assert.equal(home.querySelector('header .nav-group > a[href="/usluge/"]')?.textContent, 'Usluge')
+  assert.deepEqual(linkLabels(home, '#nav-coverage[hidden] a'), ['Fizioterapija u kući Osijek', 'Fizioterapija u kući Đakovo'])
   const contact = new JSDOM(await readFile('dist/kontakt/index.html', 'utf8')).window.document
   assert.ok(contact.querySelector('.contact-details + .coverage-section + #obrazac'))
   assert.equal(contact.querySelector('.coverage-section a[href="/kontakt/"]'), null)

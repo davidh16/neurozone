@@ -38,8 +38,8 @@ function ContactLink({ href, children, className = '' }: { href?: string; childr
   return href ? <a className={className} href={href}>{children}</a> : <span className={`${className} unavailable`}>{children}</span>
 }
 
-const serviceLinks = ['/neuroloska-rehabilitacija-u-kuci/', '/bobath-terapija/', '/pnf-terapija/']
-const coverageLinks = ['/fizioterapija-u-kuci-djakovo/', '/fizioterapija-u-kuci-osijek/']
+const serviceLinks = ['/pnf-terapija/', '/bobath-terapija/', '/neuroloska-rehabilitacija-u-kuci/']
+const coverageLinks = ['/fizioterapija-u-kuci-osijek/', '/fizioterapija-u-kuci-djakovo/']
 const footerGroups = [
   { label: 'Usluge', paths: [serviceLinks[0], '/rehabilitacija-nakon-mozdanog-udara/', '/rehabilitacija-nakon-ozljede-mozga/', ...serviceLinks.slice(1)] },
   { label: 'Gdje dolazim', paths: coverageLinks },
@@ -53,9 +53,13 @@ function availableLandingLinks(paths: string[], content: SiteContent) {
   })
 }
 
+type Submenu = 'services' | 'coverage'
+
 function Header({ current, content, showBlog }: { current?: PublicPageId | 'blog'; content: SiteContent; showBlog: boolean }) {
   const [open, setOpen] = useState(false)
-  const [submenu, setSubmenu] = useState<'services' | 'coverage' | null>(null)
+  const [submenu, setSubmenu] = useState<Submenu | null>(null)
+  const hoveredSubmenu = useRef<Submenu | null>(null)
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const menuButton = useRef<HTMLButtonElement>(null)
   const servicesButton = useRef<HTMLButtonElement>(null)
   const coverageButton = useRef<HTMLButtonElement>(null)
@@ -64,11 +68,14 @@ function Header({ current, content, showBlog }: { current?: PublicPageId | 'blog
   const coverage = availableLandingLinks(coverageLinks, content)
 
   function closeNavigation() {
+    clearTimeout(closeTimer.current)
+    hoveredSubmenu.current = null
     setOpen(false)
     setSubmenu(null)
   }
 
   useEffect(closeNavigation, [current])
+  useEffect(() => () => clearTimeout(closeTimer.current), [])
   useEffect(() => {
     if (!submenu) return
     const closeOutside = (event: PointerEvent) => {
@@ -78,9 +85,36 @@ function Header({ current, content, showBlog }: { current?: PublicPageId | 'blog
     return () => document.removeEventListener('pointerdown', closeOutside)
   }, [submenu])
 
+  function submenuPointerHandlers(submenuName: Submenu) {
+    return {
+      onPointerEnter(event: React.PointerEvent<HTMLDivElement>) {
+        if (event.pointerType !== 'mouse' || !window.matchMedia('(min-width: 801px) and (hover: hover) and (pointer: fine)').matches) return
+        clearTimeout(closeTimer.current)
+        hoveredSubmenu.current = submenuName
+        if (!navigation.current?.querySelector('.nav-submenu :focus')) setSubmenu(submenuName)
+      },
+      onPointerLeave(event: React.PointerEvent<HTMLDivElement>) {
+        if (event.pointerType !== 'mouse' || hoveredSubmenu.current !== submenuName) return
+        hoveredSubmenu.current = null
+        const group = event.currentTarget
+        closeTimer.current = setTimeout(() => {
+          if (!group.querySelector('.nav-submenu :focus')) {
+            setSubmenu(openSubmenu => openSubmenu === submenuName ? null : openSubmenu)
+          }
+        }, 150)
+      },
+      onBlur(event: React.FocusEvent<HTMLDivElement>) {
+        if (!window.matchMedia('(min-width: 801px)').matches) return
+        if (event.currentTarget.contains(event.relatedTarget) || hoveredSubmenu.current === submenuName) return
+        setSubmenu(openSubmenu => openSubmenu === submenuName ? hoveredSubmenu.current : openSubmenu)
+      },
+    }
+  }
+
   return <header className="site-header" onKeyDown={event => {
     if (event.key !== 'Escape') return
     if (submenu) {
+      clearTimeout(closeTimer.current)
       setSubmenu(null)
       const submenuButton = submenu === 'services' ? servicesButton : coverageButton
       submenuButton.current?.focus()
@@ -93,17 +127,16 @@ function Header({ current, content, showBlog }: { current?: PublicPageId | 'blog
     <button ref={menuButton} className="menu-toggle" aria-expanded={open} aria-controls="main-navigation" aria-label={open ? 'Zatvori izbornik' : 'Otvori izbornik'} onClick={() => open ? closeNavigation() : setOpen(true)}>{open ? <X /> : <Menu />}</button>
     <nav ref={navigation} id="main-navigation" className={open ? 'navigation is-open' : 'navigation'} aria-label="Glavna navigacija">
       {pages.slice(0, 2).map(page => <a key={page.id} href={page.path} aria-current={page.id === current ? 'page' : undefined} onClick={closeNavigation}>{page.label}</a>)}
-      <div className="nav-group">
+      <div className="nav-group" {...submenuPointerHandlers('services')}>
         <a href="/usluge/" aria-current={current === 'services' ? 'page' : undefined} onClick={closeNavigation}>Usluge</a>
         {services.length > 0 && <>
           <button type="button" ref={servicesButton} aria-label="Podizbornik Usluge" aria-expanded={submenu === 'services'} aria-controls="nav-services" onClick={() => setSubmenu(submenu === 'services' ? null : 'services')}><ChevronDown size={16} /></button>
           <ul className="nav-submenu" id="nav-services" hidden={submenu !== 'services'}>
-            <li><a href="/usluge/" onClick={closeNavigation}>Sve usluge</a></li>
             {services.map(route => <li key={route.id}><a href={route.path} aria-current={current === route.id ? 'page' : undefined} onClick={closeNavigation}>{route.label}</a></li>)}
           </ul>
         </>}
       </div>
-      {coverage.length > 0 && <div className="nav-group">
+      {coverage.length > 0 && <div className="nav-group" {...submenuPointerHandlers('coverage')}>
         <button type="button" ref={coverageButton} aria-expanded={submenu === 'coverage'} aria-controls="nav-coverage" onClick={() => setSubmenu(submenu === 'coverage' ? null : 'coverage')}>Gdje dolazim <ChevronDown size={16} /></button>
         <ul className="nav-submenu" id="nav-coverage" hidden={submenu !== 'coverage'}>
           {coverage.map(route => <li key={route.id}><a href={route.path} aria-current={current === route.id ? 'page' : undefined} onClick={closeNavigation}>{route.label}</a></li>)}
