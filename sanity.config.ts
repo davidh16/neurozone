@@ -4,6 +4,8 @@ import { hrHRLocale } from '@sanity/locale-hr-hr'
 import { blogPostSchema } from './studio/blogSchema'
 import { schemaTypes } from './studio/schema'
 import { PreviewPane } from './studio/PreviewPane'
+import { landingPageSchema } from './studio/landingSchema'
+import { landingRoutes } from './src/landing-pages'
 import { pages } from './src/content'
 
 const projectId = process.env.SANITY_STUDIO_PROJECT_ID
@@ -21,11 +23,18 @@ export default defineConfig({
           builder.view.form().id('form').title('Uredi sadržaj'),
           builder.view.component(PreviewPane).id('pretpregled').title('Pretpregled'),
         ]).defaultPanes(['form', 'pretpregled']),
-      )), builder.documentTypeListItem('blogPost').title('Blog')],
+      )), builder.listItem().id('landingPages').title('Podstranice').child(
+        builder.list().title('Podstranice').items(landingRoutes.map(route => builder.listItem().id(route.id).title(route.label).child(
+          builder.document().schemaType('landingPage').documentId(route.id).title(route.label).views([
+            builder.view.form().id('form').title('Uredi sadržaj'),
+            builder.view.component(PreviewPane).id('pretpregled').title('Pretpregled'),
+          ]).defaultPanes(['form', 'pretpregled']),
+        ))),
+      ), builder.documentTypeListItem('blogPost').title('Blog')],
     ),
   })],
   i18n: { locales: locales => locales.filter(locale => locale.id === 'hr-HR') },
-  schema: { types: [...schemaTypes, blogPostSchema], templates: templates => templates.filter(template => template.schemaType === 'blogPost') },
+  schema: { types: [...schemaTypes, landingPageSchema, blogPostSchema], templates: templates => templates.filter(template => template.schemaType === 'blogPost') },
   document: {
     newDocumentOptions: options => options.filter(option => option.templateId === 'blogPost'),
     actions: (actions, context) => context.schemaType === 'blogPost' ? actions : actions.filter(action => action.action === 'publish' || action.action === 'discardChanges' || action.action === 'restore'),

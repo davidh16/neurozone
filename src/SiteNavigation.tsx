@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { App } from './App'
 import { blogPath, blogSlugFromPath } from './blog'
 import { impressum, pageFromPath, type SiteContent } from './content'
+import { landingRoutes } from './landing-pages'
 import { structuredData } from './seo'
 
 export function SiteNavigation({ content }: { content: SiteContent }) {
@@ -10,6 +11,9 @@ export function SiteNavigation({ content }: { content: SiteContent }) {
   const canonicalOrigin = useRef(new URL(document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href || window.location.origin).origin)
   const post = content.posts?.find(item => item.slug.current === blogSlugFromPath(url.pathname))
   const page = (url.pathname.replace(/\/?$/, '/') === blogPath && content.posts?.length) || post ? 'blog' : pageFromPath(url.pathname)
+
+  const landingRoute = landingRoutes.find(route => route.id === page)
+  const landingDocument = landingRoute && content.landingPages?.[landingRoute.id]
 
   useEffect(() => {
     const previousRestoration = window.history.scrollRestoration
@@ -26,7 +30,9 @@ export function SiteNavigation({ content }: { content: SiteContent }) {
       if (target.origin !== window.location.origin) return
       if (target.pathname === window.location.pathname && target.search === window.location.search) return
       const blog = Boolean(content.posts?.length) && (target.pathname.replace(/\/?$/, '/') === blogPath || content.posts!.some(item => item.slug.current === blogSlugFromPath(target.pathname)))
-      if (!pageFromPath(target.pathname) && !blog) return
+      const targetPage = pageFromPath(target.pathname)
+      const targetLanding = landingRoutes.find(route => route.id === targetPage)
+      if ((!targetPage || (targetLanding && !content.landingPages?.[targetLanding.id])) && !blog) return
       event.preventDefault()
       positions.set(entry, { x: window.scrollX, y: window.scrollY })
       entry = crypto.randomUUID()
@@ -53,10 +59,10 @@ export function SiteNavigation({ content }: { content: SiteContent }) {
   useLayoutEffect(() => {
     const metadata = page === 'blog'
       ? { title: post ? `${post.title} | Neurozone` : 'Blog | Neurozone', description: post?.excerpt || 'Tekstovi o fizioterapiji, pokretu i zdravlju.' }
-      : page === 'impressum' ? impressum : page ? content[page] : { title: 'Stranica nije pronađena — Neurozone', description: '' }
+      : page === 'impressum' ? impressum : landingDocument || (page === 'home' || page === 'about' || page === 'services' || page === 'contact' ? content[page] : { title: 'Stranica nije pronađena — Neurozone', description: '' })
     document.title = metadata.title
     const schema = document.querySelector('script[data-structured-data]')
-    if (schema) schema.textContent = JSON.stringify(structuredData(page === 'about'))
+    if (schema) schema.textContent = JSON.stringify(structuredData(page === 'about', landingRoute && landingDocument ? { route: landingRoute, document: landingDocument, coverage: content.contact.coverage, origin: canonicalOrigin.current } : undefined))
     document.querySelector('meta[name="description"]')?.setAttribute('content', metadata.description)
     const canonical = `${canonicalOrigin.current}${url.pathname.replace(/\/?$/, '/')}`
     document.querySelector('link[rel="canonical"]')?.setAttribute('href', canonical)
@@ -75,7 +81,7 @@ export function SiteNavigation({ content }: { content: SiteContent }) {
     try { target = document.getElementById(decodeURIComponent(url.hash.slice(1))) } catch {}
     if (target) target.scrollIntoView({ behavior: 'instant', block: 'start' })
     else window.scrollTo({ left: 0, top: 0, behavior: 'instant' })
-  }, [url, page, post, content])
+  }, [url, page, post, content, landingRoute, landingDocument])
 
   return <App content={content} page={page} post={post} locationKey={url.pathname + url.search} />
 }

@@ -7,6 +7,9 @@ import { JSDOM } from 'jsdom'
 import { App } from '../src/App'
 import { ContactForm } from '../src/ContactForm'
 import { CookieConsent, analyticsConsentKey } from '../src/CookieConsent'
+import { seoLandingDocuments } from '../scripts/seo-round-two'
+import { landingRoutes } from '../src/landing-pages'
+import { structuredData } from '../src/seo'
 import { demoContent } from '../src/demo-content'
 import { imageDimensions, imageUrl, normalizePage, pageFromPath } from '../src/content'
 
@@ -111,8 +114,8 @@ test('consent controls accept, reopen, reject, and remember the choice', async (
   }
 })
 
-test('contact form recognizes both stable service identifiers', async () => {
-  for (const [serviceId, serviceTitle] of [['bobath', 'Bobath koncept'], ['pnf', 'PNF']]) {
+test('contact form recognizes stable service identifiers', async () => {
+  for (const [serviceId, serviceTitle] of [['bobath', 'Bobath koncept'], ['pnf', 'PNF'], ['neuroloska', 'Neurološka rehabilitacija u kući']]) {
     const dom = new JSDOM('<div id="root"></div>', { url: `https://neurozone.hr/kontakt/?usluga=${serviceId}` })
     const globals = { window: dom.window, document: dom.window.document, IS_REACT_ACT_ENVIRONMENT: true }
     const previousGlobals = Object.fromEntries(Object.keys(globals).map(name => [name, Object.getOwnPropertyDescriptor(globalThis, name)]))
@@ -130,6 +133,28 @@ test('contact form recognizes both stable service identifiers', async () => {
         if (previousDescriptor) Object.defineProperty(globalThis, name, previousDescriptor)
         else Reflect.deleteProperty(globalThis, name)
       }
+    }
+  }
+})
+
+test('landing page schema uses the content date and describes only applicable services', () => {
+  for (const document of seoLandingDocuments('2026-12-07')) {
+    const route = landingRoutes.find(candidate => candidate.id === document._id)!
+    assert.equal(pageFromPath(route.path), document._id)
+    const coverage = {
+      heading: 'Gdje dolazim', intro: '', closing: [],
+      groups: [{ _key: 'djakovo', label: route.label, path: route.path, places: ['Đakovo', 'Viškovci', 'Strizivojna'] }],
+    }
+    const { '@graph': graph } = structuredData(false, { route, document, coverage: route.id === 'landing-djakovo' ? coverage : undefined, origin: 'https://neurozone.hr' })
+    const webPage = graph.find(entity => entity['@type'] === 'WebPage')
+    const service = graph.find(entity => entity['@type'] === 'Service')
+    assert.ok(webPage && 'dateModified' in webPage)
+    assert.equal(webPage.dateModified, document.modifiedDate)
+    assert.equal(Boolean(service), 'serviceType' in route)
+    assert.equal('about' in webPage, Boolean(service))
+    if (route.id === 'landing-djakovo') {
+      assert.ok(service && 'areaServed' in service)
+      assert.deepEqual(service.areaServed, [{ '@type': 'City', name: 'Đakovo' }, { '@type': 'Place', name: 'Viškovci' }, { '@type': 'Place', name: 'Strizivojna' }])
     }
   }
 })

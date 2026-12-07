@@ -1,8 +1,8 @@
 import type { BlogPost } from './blog'
-import type { Coverage, LandingPageContent, LandingPageId, RichText } from './landing-pages'
+import { landingRoutes, type Coverage, type LandingPageContent, type LandingPageId, type RichText } from './landing-pages'
 
 export type PageId = 'home' | 'about' | 'services' | 'contact'
-export type PublicPageId = PageId | 'impressum'
+export type PublicPageId = PageId | 'impressum' | LandingPageId
 
 export type Photo = {
   src?: string
@@ -77,7 +77,7 @@ export const impressum = {
 export function pageFromPath(path: string): PublicPageId | undefined {
   const normalized = path.endsWith('/') ? path : `${path}/`
   if (normalized === impressum.path) return impressum.id
-  return pages.find(page => page.path === normalized)?.id
+  return pages.find(page => page.path === normalized)?.id || landingRoutes.find(route => route.path === normalized)?.id
 }
 
 export const localPhotoDimensions: Record<string, { width: number; height: number }> = {

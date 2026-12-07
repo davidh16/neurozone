@@ -7,6 +7,8 @@ import { type SiteContent, pages } from '../src/content'
 import { JSDOM } from 'jsdom'
 import { createHash } from 'node:crypto'
 import { impressum } from '../src/content'
+import { landingRoutes, landingBreadcrumbs } from '../src/landing-pages'
+import source from '../scripts/seo-round-two.json'
 
 test('all public routes contain prerendered content and Croatian metadata', async () => {
   const content = JSON.parse(await readFile('src/generated/content.json', 'utf8')) as SiteContent
@@ -91,7 +93,7 @@ test('built pages include SEO data, consent scripts, responsive images, and work
     const schema = JSON.parse(document.querySelector('script[type="application/ld+json"]')!.textContent!)
     assert.ok(schema['@graph'].some((entity: { '@type': string }) => entity['@type'] === 'Physiotherapy'))
     assert.equal(schema['@graph'].some((entity: { '@type': string }) => entity['@type'] === 'Person'), page.id === 'about')
-    assert.doesNotMatch(html, /\[UPISATI|Obrazac je u pripremi|href="\/(?:bobath-terapija|pnf-terapija|neuroloska-rehabilitacija-u-kuci)\//)
+    assert.doesNotMatch(html, /\[UPISATI|Obrazac je u pripremi/)
     const scripts = [...document.head.querySelectorAll('script')]
     assert.match(scripts[0].textContent!, /consent', 'default'/)
     assert.match(scripts[1].textContent!, /consent', 'update'/)
@@ -129,9 +131,112 @@ test('built pages include SEO data, consent scripts, responsive images, and work
 test('robots, sitemap, and 404 contain the requested values', async () => {
   assert.equal(await readFile('dist/robots.txt', 'utf8'), 'User-agent: *\nDisallow: /preview/\nDisallow: /api/\nDisallow: /cdn-cgi/\n\nSitemap: https://neurozone.hr/sitemap.xml\n')
   const sitemap = new JSDOM(await readFile('dist/sitemap.xml', 'utf8'), { contentType: 'text/xml' }).window.document
-  for (const page of [...pages, impressum]) assert.ok([...sitemap.querySelectorAll('loc')].some(location => location.textContent === `https://neurozone.hr${page.path}`))
+  for (const page of [...pages, impressum, ...landingRoutes]) assert.ok([...sitemap.querySelectorAll('loc')].some(location => location.textContent === `https://neurozone.hr${page.path}`))
   for (const entry of sitemap.querySelectorAll('url')) assert.ok(Number.isFinite(Date.parse(entry.querySelector('lastmod')!.textContent!)))
   const notFound = new JSDOM(await readFile('dist/404.html', 'utf8')).window.document
   assert.equal(notFound.title, 'Stranica nije pronađena — Neurozone')
   assert.match(notFound.querySelector('meta[name="robots"]')!.getAttribute('content')!, /noindex/)
+})
+
+test('landing pages ship with the supplied text, linked breadcrumbs, and matching structured data', async () => {
+  const content = JSON.parse(await readFile('src/generated/content.json', 'utf8')) as SiteContent
+  const home = new JSDOM(await readFile('dist/index.html', 'utf8')).window.document
+  const headScripts = [...home.head.querySelectorAll('script')].slice(0, 3).map(script => script.outerHTML)
+  const review = process.env.PREVIEW_SEO_ROUND_TWO === 'true' || !process.env.VITE_SANITY_PROJECT_ID && !loadEnv('', process.cwd(), '').VITE_SANITY_PROJECT_ID
+  const gatheredPaths = new Set<string>()
+  const headings = new Set<string>()
+  const titles = new Set<string>()
+  const expectedPaths = [...pages, impressum, ...landingRoutes, ...(content.posts?.length ? [{ path: '/blog/' }] : []), ...(content.posts || []).map(post => ({ path: `/blog/${post.slug.current}/` }))]
+  for (const { path } of expectedPaths) {
+    const document = new JSDOM(await readFile(`dist${path}index.html`, 'utf8')).window.document
+    const heading = document.querySelector('h1')!.textContent!
+    assert.ok(!headings.has(heading), `Duplicate H1: ${path}`)
+    assert.ok(!titles.has(document.title), `Duplicate title: ${path}`)
+    headings.add(heading)
+    titles.add(document.title)
+    const graph = JSON.parse(document.querySelector('script[data-structured-data]')!.textContent!)['@graph']
+    assert.ok(!graph.some((entity: { '@type': string }) => entity['@type'] === 'FAQPage'), path)
+    for (const anchor of document.querySelectorAll<HTMLAnchorElement>('a[href^="/"]')) {
+      const target = new URL(anchor.getAttribute('href')!, 'https://neurozone.hr')
+      assert.ok(target.pathname.endsWith('/'), `Missing trailing slash on ${path}: ${target.pathname}`)
+      assert.equal(anchor.target, '', path)
+      assert.ok(!anchor.relList.contains('nofollow'), path)
+      gatheredPaths.add(target.pathname)
+      if (target.hash) {
+        const destination = new JSDOM(await readFile(`dist${target.pathname}index.html`, 'utf8')).window.document
+        assert.ok(destination.getElementById(decodeURIComponent(target.hash.slice(1))), `Missing anchor ${target.href}`)
+        destination.defaultView?.close()
+      }
+    }
+    for (const route of landingRoutes) {
+      assert.ok(document.querySelector(`footer a[href="${route.path}"]`), `Missing footer link to ${route.path} on ${path}`)
+    }
+    const route = landingRoutes.find(candidate => candidate.path === path)
+    if (!route) {
+      document.defaultView?.close()
+      continue
+    }
+
+    const landing = content.landingPages?.[route.id]
+    assert.ok(landing, path)
+    const canonical = `https://neurozone.hr${path}`
+    assert.equal(document.querySelectorAll('h1').length, 1, path)
+    assert.equal(heading, landing.heading)
+    assert.equal(document.title, landing.title)
+    assert.equal(document.querySelector('meta[name="description"]')?.getAttribute('content'), landing.description)
+    assert.equal(document.querySelector('link[rel="canonical"]')?.getAttribute('href'), canonical)
+    for (const [property, value] of Object.entries({ title: landing.title, description: landing.description, url: canonical, type: 'website', locale: 'hr_HR', image: 'https://neurozone.hr/images/neurozone-og.png', 'image:width': '1200', 'image:height': '630' })) {
+      assert.equal(document.querySelector(`meta[property="og:${property}"]`)?.getAttribute('content'), value)
+    }
+    assert.deepEqual([...document.head.querySelectorAll('script')].slice(0, 3).map(script => script.outerHTML), headScripts)
+    assert.equal(document.querySelector(`main a[href="${path}"]`), null)
+    assert.equal(document.querySelector('main img'), null)
+    const breadcrumbs = [...document.querySelectorAll('nav[aria-label="Putanja"] li')]
+    const expectedBreadcrumbs = landingBreadcrumbs(route)
+    assert.deepEqual(breadcrumbs.map(crumb => crumb.textContent), expectedBreadcrumbs.map(crumb => crumb.label))
+    assert.deepEqual(breadcrumbs.map(crumb => crumb.querySelector('a')?.getAttribute('href')), [...expectedBreadcrumbs.slice(0, -1).map(crumb => crumb.path), undefined])
+    assert.deepEqual(graph.find((entity: { '@type': string }) => entity['@type'] === 'BreadcrumbList').itemListElement,
+      expectedBreadcrumbs.map((crumb, crumbIndex) => ({ '@type': 'ListItem', name: crumb.label, item: `https://neurozone.hr${crumb.path}`, position: crumbIndex + 1 })))
+    assert.equal(graph.find((entity: { '@type': string }) => entity['@type'] === 'WebPage').dateModified, document.querySelector('.landing-author time')?.getAttribute('datetime'))
+    const inquiry = 'inquiry' in route ? `?usluga=${route.inquiry}` : ''
+    assert.ok(document.querySelector(`.landing-actions a[href="/kontakt/${inquiry}#obrazac"]`))
+    if (review) {
+      const supplied = source.pages[route.path]
+      assert.equal(landing.heading, supplied.heading)
+      assert.equal(landing.title, supplied.title)
+      assert.equal(landing.description, supplied.description)
+      const normalize = (value: string) => value.replace(/\s+/gu, ' ').trim()
+      const expectedText = supplied.markdown
+        .replace(/^\|[- |]+$/gm, '')
+        .replace(/^> ?/gm, '')
+        .replace(/^(?:#{1,3} |- )/gm, '')
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+        .replaceAll('**', '')
+        .replaceAll('|', ' ')
+        .replace('{datum objave}', document.querySelector('.landing-author time')!.textContent!)
+      const actualText = [...document.querySelectorAll('.landing-page h1, .landing-copy h2, .landing-copy h3, .landing-copy p, .landing-copy li, .landing-copy th, .landing-copy td, .landing-copy aside > strong')]
+        .map(element => element.textContent).join(' ')
+      const actualWords = normalize(actualText).split(' ')
+      const expectedWords = normalize(expectedText).split(' ')
+      const mismatch = expectedWords.findIndex((word, wordIndex) => actualWords[wordIndex] !== word)
+      assert.equal(mismatch, -1, `${path}: ${actualWords.slice(mismatch, mismatch + 8).join(' ')} differs from ${expectedWords.slice(mismatch, mismatch + 8).join(' ')}`)
+      assert.equal(actualWords.length, expectedWords.length, path)
+      const expectedLinks = [...supplied.markdown.matchAll(/\[([^\]]+)\]\(([^)]+)\)/g)].map(match => [match[1], match[2]])
+      const pageLinks = [...document.querySelectorAll('.landing-copy a:not(.button)')].map(anchor => [anchor.textContent, anchor.getAttribute('href')])
+      assert.deepEqual(pageLinks, expectedLinks, path)
+    }
+    document.defaultView?.close()
+  }
+  assert.deepEqual([...gatheredPaths].sort(), expectedPaths.map(page => page.path).sort())
+  assert.ok(home.querySelector('.coverage-section a[href="/fizioterapija-u-kuci-djakovo/"]'))
+  assert.ok(home.querySelector('#nav-services[hidden] a[href="/usluge/"]'))
+  assert.ok(home.querySelector('#nav-coverage[hidden] a[href="/fizioterapija-u-kuci-osijek/"]'))
+  const contact = new JSDOM(await readFile('dist/kontakt/index.html', 'utf8')).window.document
+  assert.ok(contact.querySelector('.contact-details + .coverage-section + #obrazac'))
+  assert.equal(contact.querySelector('.coverage-section a[href="/kontakt/"]'), null)
+  const services = new JSDOM(await readFile('dist/usluge/index.html', 'utf8')).window.document
+  assert.equal(services.title, 'Usluge fizioterapije u kući | Neurozone')
+  assert.ok(services.querySelector('a[href="/kontakt/?usluga=neuroloska#obrazac"]'))
+  assert.ok(home.querySelector('.service-card[href="/neuroloska-rehabilitacija-u-kuci/"]'))
+  assert.equal(home.querySelector('.service-card a'), null)
 })

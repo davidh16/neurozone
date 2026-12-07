@@ -92,3 +92,14 @@ Remove the supplied obsolete form notice. Keep the existing submission and previ
 
 Store the coverage block on Kontakt. Naslovna and the city service metadata use the same place names.
 Keep the original plain text for documents that predate the rich text fields.
+
+## ADR-010: Build landing page HTML and metadata together
+
+- Date: 2026-12-07
+- Status: accepted
+- Scope: `src/LandingPage.tsx`, `src/SiteNavigation.tsx`, `src/seo.ts`, `scripts/content.ts`, `scripts/prerender.tsx`.
+- Decision: Generate navigation, breadcrumbs, search metadata, and sitemap entries from the same page definitions.
+- Why: The first HTML response must contain the page and its links. Visible breadcrumbs must match structured data.
+- Effect: A published build requires all nine Sanity documents. The author byline and page metadata use the same content date.
+
+Use `usluga=neuroloska` to fill the contact message for neurological rehabilitation.

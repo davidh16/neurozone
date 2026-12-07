@@ -5,6 +5,7 @@ import { App } from './App'
 import { SiteNavigation } from './SiteNavigation'
 import { demoContent } from './demo-content'
 import { normalizePage, pageFromPath, pages, type PublicPageId, type SiteContent } from './content'
+import { landingRoutes } from './landing-pages'
 import './styles.css'
 
 declare global { interface Window { __NEUROZONE__?: SiteContent } }
@@ -14,7 +15,7 @@ function Preview() {
   const initialScrollDone = useRef(false)
   const requestedPage = new URLSearchParams(window.location.search).get('page')
   const [post, setPost] = useState<BlogPost | undefined>()
-  const page: PublicPageId | 'blog' = requestedPage === 'impressum' ? 'impressum' : requestedPage === 'blog' ? 'blog' : pages.find(item => item.id === requestedPage)?.id ?? 'home'
+  const page: PublicPageId | 'blog' = requestedPage === 'impressum' ? 'impressum' : requestedPage === 'blog' ? 'blog' : [...pages, ...landingRoutes].find(item => item.id === requestedPage)?.id ?? 'home'
   const studioOrigin = import.meta.env.VITE_STUDIO_ORIGIN || 'http://localhost:3333'
   useEffect(() => {
     if (!content || initialScrollDone.current) return
@@ -29,7 +30,7 @@ function Preview() {
       if (event.origin !== studioOrigin || event.source !== window.parent || event.data?.type !== 'neurozone:content') return
       const incoming = event.data.content
       if (!incoming || typeof incoming !== 'object') return
-      setContent({ ...Object.fromEntries(pages.map(item => [item.id, normalizePage(incoming[item.id], demoContent[item.id])])), posts: Array.isArray(incoming.posts) ? incoming.posts : [] } as SiteContent)
+      setContent({ ...Object.fromEntries(pages.map(item => [item.id, normalizePage(incoming[item.id], demoContent[item.id])])), posts: Array.isArray(incoming.posts) ? incoming.posts : [], landingPages: incoming.landingPages } as SiteContent)
       const requestedPost = new URLSearchParams(window.location.search).get('post')
       setPost(incoming.posts?.find((item: BlogPost) => item._id.replace(/^drafts\./, '') === requestedPost))
     }

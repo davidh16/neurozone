@@ -306,3 +306,57 @@ p, a, strong, figcaption { overflow-wrap: anywhere; }
   .quick-contact .button { flex: 1; padding-inline: 15px; }
   .impressum { padding-block: 40px 55px; }
 }
+
+.nav-group { position: relative; display: flex; align-items: center; flex-wrap: wrap; }
+.nav-group > a, .nav-group > button { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; font-size: 15px; font-weight: 500; }
+.nav-group > button { border: 0; background: transparent; color: inherit; padding: 0; cursor: pointer; }
+.nav-group > a + button { justify-content: center; width: 36px; }
+.nav-group > a[aria-current='page'], .nav-submenu a[aria-current='page'] { text-decoration: underline; text-underline-offset: .25em; }
+.nav-submenu { position: absolute; z-index: 1; inset: 100% auto auto 0; min-width: max-content; margin: 0; padding: 8px; list-style: none; background: var(--color-background); border: 1px solid var(--color-border); border-radius: 12px; box-shadow: 0 15px 25px #54016814; }
+.nav-submenu a { display: flex; align-items: center; min-height: 44px; padding: 6px 12px; border-radius: 6px; font-size: 15px; }
+.nav-submenu a:hover, .nav-submenu a:focus-visible { background: #5401680a; }
+.footer-groups:not(:empty) { display: flex; flex-wrap: wrap; gap: 24px 60px; padding-block: 12px 25px; }
+.footer-groups p { font-weight: 700; }
+.footer-groups ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.footer-groups a { display: inline-block; padding-block: 5px; }
+.footer-groups a:hover { text-decoration: underline; }
+
+.landing-page { padding-block: 35px 75px; }
+.breadcrumbs ol { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3em 0; list-style: none; margin: 0; padding: 0; font-size: .9rem; }
+.breadcrumbs li + li::before { content: '›'; padding-inline: .55em; }
+.breadcrumbs a, .landing-copy a:not(.button), .coverage-section a, .linked-copy p a, .section-heading p a, .story-section .prose a { text-decoration: underline; text-underline-offset: .18em; }
+.landing-heading { max-width: 20ch; margin-block: 30px 28px; font-size: clamp(2.4rem, 6vw, 4.8rem); }
+.landing-heading h1 { font-size: inherit; overflow-wrap: anywhere; }
+.landing-copy > * + * { margin-top: 20px; }
+.landing-copy h2, .coverage-section h2, .credentials h2 { font-size: clamp(1.7rem, 3.5vw, 2.5rem); margin-block: 36px 14px; }
+.landing-copy h3 { font-size: clamp(1.25rem, 2.4vw, 1.5rem); margin-block: 26px 8px; }
+.landing-copy ul, .credentials ul, .coverage-section ul { padding-inline-start: 1.35em; }
+.landing-copy li + li, .credentials li + li { margin-top: 6px; }
+.landing-summary, .landing-related, .landing-cta { padding: clamp(16px, 4vw, 32px); background: #54016808; border: 1px solid var(--color-border); border-radius: 16px; }
+.landing-summary ul, .landing-related ul { margin-block: 8px 0; }
+.landing-author { border-top: 1px solid var(--color-border); padding-top: 18px; font-size: .92rem; }
+.landing-cta h2 { margin-top: 0; }
+.landing-actions, .service-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 16px; }
+.landing-table { table-layout: fixed; width: 100%; border-collapse: collapse; }
+.landing-table th, .landing-table td { border: 1px solid var(--color-border); padding: clamp(6px, 1.4vw, 14px); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.landing-table thead th { background: #54016808; }
+.landing-table th:first-child { width: 23%; }
+.coverage-section, .credentials { max-width: none; margin-block: 25px 45px; }
+.coverage-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-block: 18px; }
+.coverage-groups ul { margin-block: 4px 0; }
+.contact-with-coverage { row-gap: 30px; }
+.contact-with-coverage .coverage-section { width: 100%; margin: 0; }
+.contact-with-coverage .coverage-section h2 { margin-top: 0; }
+.contact-with-coverage .form-panel { grid-column: 1 / -1; }
+.contact-banner p, .section-heading p { margin-top: 12px; }
+
+@media (max-width: 800px) {
+  .nav-group > a, .nav-group > button { font-size: 16px; min-height: 48px; }
+  .nav-submenu { position: static; flex-basis: 100%; min-width: 0; box-shadow: none; }
+  .navigation.is-open { max-height: calc(100dvh - 88px); overflow-y: auto; }
+}
+@media (max-width: 600px) {
+  .coverage-groups { grid-template-columns: 1fr; }
+  .landing-page { padding-block: 25px 60px; }
+  .landing-table { font-size: .82rem; }
+}

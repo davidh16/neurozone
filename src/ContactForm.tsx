@@ -25,7 +25,7 @@ export function ContactForm({ preview, placeholder }: { preview: boolean; placeh
   useEffect(() => {
     setSiteKey(import.meta.env?.VITE_TURNSTILE_SITE_KEY)
     const service = new URLSearchParams(window.location.search).get('usluga')
-    const serviceTitle = service === 'bobath' ? 'Bobath koncept' : service === 'pnf' ? 'PNF' : service
+    const serviceTitle = service === 'bobath' ? 'Bobath koncept' : service === 'pnf' ? 'PNF' : service === 'neuroloska' ? 'Neurološka rehabilitacija u kući' : service
     if (serviceTitle) setSubject(`Zanima me usluga: ${serviceTitle.slice(0, 200)}.\n\n`)
   }, [])
 

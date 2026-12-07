@@ -20,9 +20,9 @@ const body = {
   includeDrafts: false, includeAllVersions: false, isDisabledByUser: false,
   rule: {
     on: ['create', 'update', 'delete'],
-    filter: '_id in ["home", "about", "services", "contact"] || _type == "blogPost"',
+    filter: '_id in ["home", "about", "services", "contact"] || _type in ["blogPost", "landingPage"]',
     projection: '{"page": _id, "revision": _rev}',
   },
 }
 await client.request({ url: existing ? `${endpoint}/${existing.id}` : endpoint, method: existing ? 'PATCH' : 'POST', body: existing ? body : { type: 'document', ...body } })
-console.log('Publication webhook configured for published pages and blog posts. Draft and release changes are excluded.')
+console.log('Publication webhook configured for published pages, landing pages, and blog posts. Draft and release changes are excluded.')
